@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alzheimer's Detection — Neuro-Diagnostic Terminal</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #021a1a 0%, #031d1f 40%, #0a2e2e 100%);
+      color: #e0f7f0;
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── CRT Scanlines ── */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: repeating-linear-gradient(0deg,
+          rgba(0, 0, 0, 0.06) 0px,
+          rgba(0, 0, 0, 0.06) 1px,
+          transparent 1px,
+          transparent 3px);
+    }
+
+    /* ── Floating Brain ── */
+    .brain-float {
+      position: fixed;
+      top: 0;
+      left: 0;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+      mix-blend-mode: screen;
+      transition: filter 0.3s ease;
+      background: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      will-change: transform;
+      z-index: 1;
+    }
+
+    .brain-float:hover {
+      filter: drop-shadow(0 0 25px rgba(0, 240, 192, 0.6)) brightness(1.5);
+    }
+
+    .brain-float:active {
+      cursor: grabbing;
+    }
+
+    .brain-float img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+
+    /* ── Hero Content ── */
+    .hero {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 2rem;
+      pointer-events: none;
+    }
+
+    .hero>* {
+      pointer-events: auto;
+    }
+
+    .subtitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: rgba(0, 240, 192, 0.6);
+      margin-bottom: 1.25rem;
+    }
+
+    .main-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      letter-spacing: 0.12em;
+      color: #00f0c0;
+      text-shadow:
+        0 0 20px rgba(0, 240, 192, 0.4),
+        0 0 60px rgba(0, 240, 192, 0.15);
+      margin-bottom: 1.5rem;
+      line-height: 1.15;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      color: rgba(224, 247, 240, 0.55);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+    }
+
+  /* ── Pill Buttons ── */
+  .pill-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem;
+    max-width: 100%;
+    background: rgba(0, 240, 192, 0.06);
+    border: 1px solid rgba(0, 240, 192, 0.2);
+    border-radius: 50px;
+    padding: 0.3rem;
+    backdrop-filter: blur(16px);
+  }
+
+    .pill-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 0.75rem 1.75rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: #00f0c0;
+      background: transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-btn:hover {
+      background: rgba(0, 240, 192, 0.12);
+      box-shadow: 0 0 20px rgba(0, 240, 192, 0.2);
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background: rgba(0, 240, 192, 0.18);
+      border: 1px solid rgba(0, 240, 192, 0.35);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .pill-btn .icon {
+      margin-right: 0.4rem;
+    }
+
+    /* ── Topbar Navigation ── */
+    .demo-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      backdrop-filter: blur(12px);
+      background: rgba(2, 26, 26, 0.75);
+      border-bottom: 1px solid rgba(0, 240, 192, 0.15);
+    }
+
+    .topbar-left {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #00f0c0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 0.45rem 1rem;
+      border-radius: 50px;
+      border: 1px solid rgba(0, 240, 192, 0.25);
+      background: rgba(0, 240, 192, 0.06);
+      transition: all 0.25s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(0, 240, 192, 0.16);
+      border-color: rgba(0, 240, 192, 0.55);
+      box-shadow: 0 0 15px rgba(0, 240, 192, 0.25);
+      transform: translateX(-2px);
+      color: #ffffff;
+    }
+
+    .demo-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      color: rgba(224, 247, 240, 0.7);
+      letter-spacing: 0.05em;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00f0c0;
+      box-shadow: 0 0 10px #00f0c0;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+<!-- ── Topbar Navigation ── -->
+<header class="demo-topbar">
+  <div class="topbar-left">
+    <a href="console.html" class="back-link">
+      <span class="icon">🔍</span> Diagnostic Console
+    </a>
+    <a href="about.html" class="back-link">
+      <span class="icon">📘</span> About Project
+    </a>
+  </div>
+  <div class="demo-status">
+    <span class="pulse-dot"></span> Interactive Brain Mode
+  </div>
+</header>
+
+<!-- ── Hero Content ── -->
+<div class="hero">
+  <div class="subtitle">N E U R O - D I A G N O S T I C &nbsp; T E R M I N A L &nbsp; // &nbsp; v 3 . 1</div>
+  <h1 class="main-title">ALZHEIMER'S<br>DETECTION</h1>
+  <p class="tagline">Scan-grade dementia staging powered by MobileNet-V3, with explainable XRAI attribution overlays.</p>
+  <div class="pill-nav" id="pill-nav">
+    <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
+    <a href="signup.html" class="pill-btn"><span class="icon">👤</span>SIGN UP</a>
+    <a href="login.html" class="pill-btn"><span class="icon">🔑</span>LOG IN</a>
+    <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // Check if user is logged in and reflect status
+    (function () {
+      const session = NeuroAuth.getCurrentSession();
+      if (session && session.user) {
+        const demoStatus = document.querySelector('.demo-status');
+        if (demoStatus) {
+          demoStatus.innerHTML = `<span class="pulse-dot"></span> Authorized: <button type="button" class="user-profile-trigger" style="background:none; border:none; color:#00f0c0; font-family:inherit; font-size:inherit; cursor:pointer; text-decoration:underline; font-weight:600; padding:0;" title="Click to view clinician details">${session.user.name || session.user.fullName}</button> (${session.user.clearanceLevel || 'LEVEL 3'})`;
+        }
+        const pillNav = document.getElementById('pill-nav');
+        if (pillNav) {
+          pillNav.innerHTML = `
+        <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
+        <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+        <button type="button" class="pill-btn user-profile-trigger" style="border-color: rgba(0, 240, 192, 0.4); color: #00f0c0; font-weight: 600; cursor: pointer;"><span class="icon">👤</span>${session.user.name || session.user.fullName} (Details)</button>
+        <button type="button" class="pill-btn" onclick="NeuroAuth.clearSession(); window.location.reload();" style="cursor: pointer;"><span class="icon">🚪</span>LOG OUT</button>
+      `;
+        }
+      }
+    })();
+  </script>
+
+  <script src="auth-brain.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Brain Background Demo</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #021a1a 0%, #031d1f 40%, #0a2e2e 100%);
+      color: #e0f7f0;
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── CRT Scanlines ── */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: repeating-linear-gradient(0deg,
+          rgba(0, 0, 0, 0.06) 0px,
+          rgba(0, 0, 0, 0.06) 1px,
+          transparent 1px,
+          transparent 3px);
+    }
+
+    /* ── Floating Brain ── */
+    .brain-float {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+      /* KEY: mix-blend-mode makes the black PNG background invisible */
+      mix-blend-mode: screen;
+      transition: filter 0.3s ease;
+      /* No border, no background, no box — just the raw image */
+      background: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+
+    .brain-float:hover {
+      filter: drop-shadow(0 0 25px rgba(0, 240, 192, 0.6)) brightness(1.5);
+    }
+
+    .brain-float:active {
+      cursor: grabbing;
+    }
+
+    .brain-float img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      /* Sharp rendering — no blur */
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+
+    /* ── Hero Content ── */
+    .hero {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 2rem;
+      pointer-events: none;
+      /* Let clicks pass through to brains behind */
+    }
+
+    .hero>* {
+      pointer-events: auto;
+      /* Re-enable clicks on actual content */
+    }
+
+    .subtitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: rgba(0, 240, 192, 0.6);
+      margin-bottom: 1.25rem;
+    }
+
+    .main-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      letter-spacing: 0.12em;
+      color: #00f0c0;
+      text-shadow:
+        0 0 20px rgba(0, 240, 192, 0.4),
+        0 0 60px rgba(0, 240, 192, 0.15);
+      margin-bottom: 1.5rem;
+      line-height: 1.15;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      color: rgba(224, 247, 240, 0.55);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── Pill Buttons ── */
+    .pill-nav {
+      display: flex;
+      gap: 0;
+      background: rgba(0, 240, 192, 0.06);
+      border: 1px solid rgba(0, 240, 192, 0.2);
+      border-radius: 50px;
+      padding: 0.3rem;
+      backdrop-filter: blur(16px);
+    }
+
+    .pill-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 0.75rem 1.75rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: #00f0c0;
+      background: transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-btn:hover {
+      background: rgba(0, 240, 192, 0.12);
+      box-shadow: 0 0 20px rgba(0, 240, 192, 0.2);
+    }
+
+    .pill-btn.active {
+      background: rgba(0, 240, 192, 0.15);
+      border: 1px solid rgba(0, 240, 192, 0.3);
+    }
+
+    .pill-btn .icon {
+      margin-right: 0.4rem;
+    }
+
+    /* ── Topbar Navigation ── */
+    .demo-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      backdrop-filter: blur(12px);
+      background: rgba(2, 26, 26, 0.75);
+      border-bottom: 1px solid rgba(0, 240, 192, 0.15);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #00f0c0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 0.45rem 1rem;
+      border-radius: 50px;
+      border: 1px solid rgba(0, 240, 192, 0.25);
+      background: rgba(0, 240, 192, 0.06);
+      transition: all 0.25s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(0, 240, 192, 0.16);
+      border-color: rgba(0, 240, 192, 0.55);
+      box-shadow: 0 0 15px rgba(0, 240, 192, 0.25);
+      transform: translateX(-2px);
+      color: #ffffff;
+    }
+
+    .demo-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      color: rgba(224, 247, 240, 0.7);
+      letter-spacing: 0.05em;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00f0c0;
+      box-shadow: 0 0 10px #00f0c0;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ── Topbar Navigation ── -->
+  <header class="demo-topbar">
+    <a href="index.html" class="back-link">
+      <span class="icon">←</span> Diagnostic Console
+    </a>
+    <div class="demo-status">
+      <span class="pulse-dot"></span> Interactive Brain Mode
+    </div>
+  </header>
+
+  <!-- ── Hero Content ── -->
+  <div class="hero">
+    <div class="subtitle">N E U R O - D I A G N O S T I C &nbsp; T E R M I N A L &nbsp; // &nbsp; v 3 . 1</div>
+    <h1 class="main-title">ALZHEIMER'S<br>DETECTION</h1>
+    <p class="tagline">Scan-grade dementia staging powered by MobileNet-V3, with explainable XRAI attribution overlays.
+    </p>
+    <div class="pill-nav">
+      <button class="pill-btn"><span class="icon">👤</span>SIGN UP</button>
+      <button class="pill-btn"><span class="icon">🔑</span>LOG IN</button>
+      <a href="index.html" class="pill-btn active"><span class="icon">🔍</span>EXPLORE / CONSOLE</a>
+    </div>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════
+       INTERACTIVE DRAGGABLE + THROWABLE BRAIN PHYSICS ENGINE
+       ═══════════════════════════════════════════════════════ */
+
+    const BRAIN_SRC = 'brain.png';
+    const FRICTION = 0.96;
+    const BOUNCE_DAMPEN = 0.6;
+    const AMBIENT_SPEED = 0.3;
+
+    const brainConfigs = [
+      { size: 450, x: 0.05, y: 0.08, opacity: 0.25 },
+      { size: 300, x: 0.72, y: 0.03, opacity: 0.30 },
+      { size: 180, x: 0.58, y: 0.62, opacity: 0.40 },
+      { size: 120, x: 0.12, y: 0.70, opacity: 0.45 },
+      { size: 220, x: 0.82, y: 0.52, opacity: 0.20 },
+      { size: 80, x: 0.42, y: 0.78, opacity: 0.50 },
+    ];
+
+    class FloatingBrain {
+      constructor(config) {
+        this.size = config.size;
+        this.x = window.innerWidth * config.x;
+        this.y = window.innerHeight * config.y;
+        // Random ambient drift direction
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.5;
+
+        this.dragging = false;
+        this.dragOffsetX = 0;
+        this.dragOffsetY = 0;
+        this.lastMouseX = 0;
+        this.lastMouseY = 0;
+        this.throwVX = 0;
+        this.throwVY = 0;
+
+        // Create element — just a raw image, no box
+        this.el = document.createElement('div');
+        this.el.className = 'brain-float';
+        this.el.style.width = this.size + 'px';
+        this.el.style.height = this.size + 'px';
+        this.el.style.opacity = config.opacity;
+        this.el.style.left = this.x + 'px';
+        this.el.style.top = this.y + 'px';
+
+        const img = document.createElement('img');
+        img.src = BRAIN_SRC;
+        img.alt = '';
+        img.draggable = false;
+        this.el.appendChild(img);
+
+        document.body.appendChild(this.el);
+        this._bindEvents();
+      }
+
+      _bindEvents() {
+        this.el.addEventListener('mousedown', (e) => this._startDrag(e.clientX, e.clientY, e));
+        window.addEventListener('mousemove', (e) => this._onDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => this._endDrag());
+
+        this.el.addEventListener('touchstart', (e) => {
+          const t = e.touches[0];
+          this._startDrag(t.clientX, t.clientY, e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+          if (!this.dragging) return;
+          const t = e.touches[0];
+          this._onDrag(t.clientX, t.clientY);
+        }, { passive: false });
+        window.addEventListener('touchend', () => this._endDrag());
+      }
+
+      _startDrag(mx, my, e) {
+        e.preventDefault();
+        this.dragging = true;
+        this.dragOffsetX = mx - this.x;
+        this.dragOffsetY = my - this.y;
+        this.lastMouseX = mx;
+        this.lastMouseY = my;
+        this.throwVX = 0;
+        this.throwVY = 0;
+        this.el.style.cursor = 'grabbing';
+        this.el.style.zIndex = '50';
+        this.el.style.filter = 'drop-shadow(0 0 35px rgba(0,240,192,0.7)) brightness(1.6)';
+      }
+
+      _onDrag(mx, my) {
+        if (!this.dragging) return;
+        this.throwVX = mx - this.lastMouseX;
+        this.throwVY = my - this.lastMouseY;
+        this.lastMouseX = mx;
+        this.lastMouseY = my;
+        this.x = mx - this.dragOffsetX;
+        this.y = my - this.dragOffsetY;
+      }
+
+      _endDrag() {
+        if (!this.dragging) return;
+        this.dragging = false;
+        // Transfer drag momentum as throw velocity
+        this.vx = this.throwVX * 1.8;
+        this.vy = this.throwVY * 1.8;
+        this.el.style.cursor = 'grab';
+        this.el.style.zIndex = '';
+        this.el.style.filter = '';
+      }
+
+      update() {
+        if (this.dragging) {
+          this.el.style.left = this.x + 'px';
+          this.el.style.top = this.y + 'px';
+          return;
+        }
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Friction — gradually slow down after throwing
+        this.vx *= FRICTION;
+        this.vy *= FRICTION;
+
+        // Return to gentle ambient drift when nearly stopped
+        const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+        if (speed < AMBIENT_SPEED) {
+          this.vx += (Math.random() - 0.5) * 0.015;
+          this.vy += (Math.random() - 0.5) * 0.015;
+        }
+
+        // Bounce off viewport edges
+        const maxX = window.innerWidth - this.size;
+        const maxY = window.innerHeight - this.size;
+
+        if (this.x <= 0) { this.x = 0; this.vx *= -BOUNCE_DAMPEN; }
+        if (this.x >= maxX) { this.x = maxX; this.vx *= -BOUNCE_DAMPEN; }
+        if (this.y <= 0) { this.y = 0; this.vy *= -BOUNCE_DAMPEN; }
+        if (this.y >= maxY) { this.y = maxY; this.vy *= -BOUNCE_DAMPEN; }
+
+        this.el.style.left = this.x + 'px';
+        this.el.style.top = this.y + 'px';
+      }
+    }
+
+    // Spawn brains
+    const brains = brainConfigs.map(cfg => new FloatingBrain(cfg));
+
+    // 60fps animation loop
+    function animate() {
+      brains.forEach(b => b.update());
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+
+</body>
+
+</html>

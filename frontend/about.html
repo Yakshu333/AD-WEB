@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Project — Alzheimer's XRAI Neuro-Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── About Project Page Layout & Components ── */
+    .pill-nav {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.2rem;
+      max-width: 100%;
+    }
+
+    .about-layout {
+      position: relative;
+      z-index: 10;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto 3.5rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      pointer-events: none;
+    }
+
+    .about-layout > * {
+      pointer-events: auto;
+    }
+
+    .about-section {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .about-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Project UI Visual Showcase (Section 01) ── */
+    .visual-showcase {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.25rem;
+      margin: 1.25rem 0;
+      align-items: stretch;
+    }
+
+    .workstation-preview {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 192, 0.32);
+      background: rgba(0, 0, 0, 0.45);
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 240, 192, 0.12);
+    }
+
+    .workstation-preview img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+      transition: transform 0.6s ease, opacity 0.4s ease;
+    }
+
+    .workstation-preview:hover img {
+      transform: scale(1.04);
+      opacity: 1;
+    }
+
+    .workstation-preview::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(2, 26, 26, 0.15) 0%, rgba(2, 26, 26, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    .preview-sweep {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      box-shadow: 0 0 14px var(--accent-cyan);
+      animation: verticalSweep 3.4s ease-in-out infinite alternate;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    @keyframes verticalSweep {
+      0% { transform: translateY(10px); opacity: 0.35; }
+      100% { transform: translateY(215px); opacity: 1; }
+    }
+
+    .workstation-caption {
+      position: relative;
+      z-index: 3;
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .workstation-caption strong {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+      display: block;
+    }
+
+    .workstation-caption span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+      background: rgba(2, 26, 26, 0.88);
+      border: 1px solid rgba(0, 240, 192, 0.4);
+      padding: 0.25rem 0.65rem;
+      border-radius: 50px;
+      letter-spacing: 0.06em;
+    }
+
+    .mri-samples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+
+    .mri-sample-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 192, 0.24);
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mri-sample-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(0, 240, 192, 0.2);
+    }
+
+    .mri-sample-img-wrap {
+      position: relative;
+      height: 112px;
+      overflow: hidden;
+      background: #010e10;
+    }
+
+    .mri-sample-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+
+    .mri-sample-card:hover .mri-sample-img-wrap img {
+      transform: scale(1.08);
+    }
+
+    .mri-mini-scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: miniScan 2.6s linear infinite;
+      opacity: 0.75;
+    }
+
+    .mri-sample-card:nth-child(2) .mri-mini-scan { animation-delay: 0.6s; }
+    .mri-sample-card:nth-child(3) .mri-mini-scan { animation-delay: 1.2s; }
+    .mri-sample-card:nth-child(4) .mri-mini-scan { animation-delay: 1.8s; }
+
+    @keyframes miniScan {
+      0% { transform: translateY(0); opacity: 0.2; }
+      50% { opacity: 0.9; }
+      100% { transform: translateY(110px); opacity: 0.2; }
+    }
+
+    .mri-sample-meta {
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      background: rgba(2, 26, 26, 0.92);
+    }
+
+    .mri-sample-meta strong {
+      font-size: 0.72rem;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .mri-sample-meta span {
+      font-size: 0.66rem;
+      color: var(--accent-cyan);
+    }
+
+    /* ── Visual Neural & Grid Pipeline Strip (Section 02) ── */
+    .visual-pipeline-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+      margin-top: 1.35rem;
+    }
+
+    .vp-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(0, 240, 192, 0.22);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      overflow: hidden;
+    }
+
+    .vp-thumb-box {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      min-width: 96px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 192, 0.35);
+      background: #011012;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vp-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vp-thumb-box.is-brain img {
+      object-fit: contain;
+      padding: 8px;
+      mix-blend-mode: screen;
+      animation: brainFloatPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes brainFloatPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px rgba(0, 240, 192, 0.45)); }
+      50% { transform: scale(1.07) rotate(3deg); filter: drop-shadow(0 0 18px rgba(0, 240, 192, 0.8)); }
+    }
+
+    .vp-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 192, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 192, 0.28) 1px, transparent 1px);
+      background-size: 14px 14px;
+      animation: gridPulse 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+
+    .vp-text h4 {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.04em;
+    }
+
+    .vp-text p {
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .workflow-step:not(:last-child)::after {
+      animation: arrowPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 0.55; transform: translateY(-50%) translateX(0); }
+      50% { opacity: 1; transform: translateY(-50%) translateX(3px); }
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header-row .panel-title {
+      margin-bottom: 0;
+    }
+
+    .section-badge {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 192, 0.08);
+      border: 1px solid rgba(0, 240, 192, 0.28);
+      padding: 0.28rem 0.75rem;
+      border-radius: 50px;
+    }
+
+    .about-lead {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: var(--text-main);
+      margin-bottom: 1.1rem;
+    }
+
+    .about-body {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .about-body code,
+    .about-lead code {
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 192, 0.08);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    /* ── Section 1: Overview Highlights & Metrics ── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+      margin-top: 1.25rem;
+    }
+
+    .intro-card {
+      background: rgba(0, 240, 192, 0.035);
+      border: 1px solid rgba(0, 240, 192, 0.2);
+      border-radius: 14px;
+      padding: 1.15rem;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .intro-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 240, 192, 0.52);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 18px rgba(0, 240, 192, 0.14);
+    }
+
+    .intro-card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: rgba(0, 240, 192, 0.1);
+      border: 1px solid rgba(0, 240, 192, 0.3);
+      margin-bottom: 0.75rem;
+      color: var(--accent-cyan);
+    }
+
+    .intro-card h3 {
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    .audit-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-top: 1.25rem;
+    }
+
+    .audit-stat {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(0, 240, 192, 0.2);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      text-align: center;
+    }
+
+    .audit-stat-val {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 192, 0.3);
+      margin-bottom: 0.25rem;
+    }
+
+    .audit-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ── Section 2: Connected How-It-Works Workflow ── */
+    .workflow-sublabel {
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin: 1.35rem 0 0.75rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      position: relative;
+    }
+
+    .workflow-grid.is-4col {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .workflow-step {
+      position: relative;
+      background: rgba(0, 240, 192, 0.035);
+      border: 1px solid rgba(0, 240, 192, 0.22);
+      border-radius: 14px;
+      padding: 1.1rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .workflow-step:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 16px rgba(0, 240, 192, 0.16);
+    }
+
+    .workflow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -0.82rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 1rem;
+      text-shadow: 0 0 10px rgba(0, 240, 192, 0.6);
+      z-index: 2;
+    }
+
+    .workflow-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .workflow-num {
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 192, 0.12);
+      border: 1px solid rgba(0, 240, 192, 0.3);
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .workflow-icon {
+      font-size: 1.2rem;
+    }
+
+    .workflow-step h3 {
+      font-family: var(--font-heading);
+      font-size: 0.81rem;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+    }
+
+    .workflow-step p {
+      font-size: 0.74rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .workflow-actor {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px dashed rgba(0, 240, 192, 0.18);
+      font-size: 0.67rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Section 3: Technology Stack Categories ── */
+    .stack-categories {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .stack-category {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(0, 240, 192, 0.16);
+      border-radius: 14px;
+      padding: 1.2rem;
+    }
+
+    .stack-cat-title {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .tech-card {
+      background: rgba(0, 240, 192, 0.035);
+      border: 1px solid rgba(0, 240, 192, 0.2);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .tech-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 240, 192, 0.55);
+      background: rgba(0, 240, 192, 0.07);
+    }
+
+    .tech-logo {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 10px;
+      background: rgba(0, 240, 192, 0.1);
+      border: 1px solid rgba(0, 240, 192, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+    }
+
+    .tech-logo svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
+    .tech-info h4 {
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    .tech-info p {
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* ── Section 4: Uses of This Project ── */
+    .uses-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .use-card {
+      background: rgba(0, 240, 192, 0.035);
+      border: 1px solid rgba(0, 240, 192, 0.22);
+      border-radius: 14px;
+      padding: 1.3rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .use-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 240, 192, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 18px rgba(0, 240, 192, 0.14);
+    }
+
+    .use-icon {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: rgba(0, 240, 192, 0.12);
+      border: 1px solid rgba(0, 240, 192, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0 14px rgba(0, 240, 192, 0.18);
+    }
+
+    .use-content h3 {
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+
+    .use-content p {
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .use-benefit {
+      display: inline-block;
+      font-size: 0.69rem;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 192, 0.08);
+      border: 1px solid rgba(0, 240, 192, 0.24);
+      border-radius: 6px;
+      padding: 0.22rem 0.55rem;
+    }
+
+    /* ── Responsive Breakpoints (Tablet & Mobile) ── */
+    @media (max-width: 1120px) {
+      .visual-showcase,
+      .visual-pipeline-banner {
+        grid-template-columns: 1fr;
+      }
+      .workflow-grid,
+      .workflow-grid.is-4col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .workflow-step:not(:last-child)::after {
+        display: none;
+      }
+      .tech-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .audit-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .intro-grid,
+      .uses-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .about-layout {
+        padding: 0 1rem;
+        gap: 1.35rem;
+      }
+      .panel {
+        padding: 1.35rem;
+      }
+      .workflow-grid,
+      .workflow-grid.is-4col,
+      .tech-grid,
+      .audit-strip {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 0.75rem 1rem;
+      }
+      .topbar-meta {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── CRT Scanlines Overlay ── -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ── Topbar Navigation ── -->
+  <header class="topbar">
+    <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+      <span class="brand-mark">◉</span>
+      <span class="brand-text">XRAI <span class="brand-sub">// about project</span></span>
+    </a>
+
+    <div class="topbar-meta">
+      <span id="model-status" class="status-dot"></span>
+      <span id="model-status-text">checking engine…</span>
+    </div>
+
+    <nav class="topbar-nav">
+      <a href="console.html" class="nav-auth-btn"><span>🔍</span> Console</a>
+      <div class="nav-auth-group" id="nav-auth-group"></div>
+    </nav>
+  </header>
+
+  <!-- ── Hero Section ── -->
+  <section class="hero-format">
+    <div class="subtitle">N E U R O - D I A G N O S T I C &nbsp; T E R M I N A L &nbsp; // &nbsp; v 3 . 1</div>
+    <h1 class="main-title">ABOUT THE<br>PROJECT</h1>
+    <p class="tagline">Leakage-audited Alzheimer's MRI severity classification with regional context, calibrated confidence, and explainable XRAI overlays.</p>
+
+    <nav class="pill-nav" id="pill-nav" aria-label="Terminal views">
+      <a href="index.html" class="pill-btn"><span class="icon">🧠</span>FRONT PAGE</a>
+      <a href="about.html" class="pill-btn active"><span class="icon">📘</span>ABOUT PROJECT</a>
+      <a href="signup.html" class="pill-btn"><span class="icon">👤</span>SIGN UP</a>
+      <a href="login.html" class="pill-btn"><span class="icon">🔑</span>LOG IN</a>
+      <a href="console.html" class="pill-btn"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+    </nav>
+  </section>
+
+  <!-- ── Main About Content (Strictly 4 Required Sections) ── -->
+  <main class="about-layout">
+
+    <!-- 1. What Is This Project? -->
+    <section class="panel about-section" id="what-is-this-project">
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+
+      <div class="section-header-row">
+        <h2 class="panel-title">01 · What Is This Project?</h2>
+        <span class="section-badge">Overview &amp; Purpose</span>
+      </div>
+
+      <p class="about-lead">
+        <strong>Alzheimer's XRAI Neuro-Terminal</strong> is a deep learning and medical-imaging web application built to
+        classify 2D axial brain MRI slices (<code>176×208</code> grayscale JPEGs) into four dementia-severity classes:
+        <strong>NonDemented</strong> (3,200 scans), <strong>VeryMildDemented</strong> (2,240 scans),
+        <strong>MildDemented</strong> (896 scans), and <strong>ModerateDemented</strong> (64 scans).
+      </p>
+
+      <p class="about-body">
+        Standard CNNs compress a <code>224×224</code> MRI down to a coarse <code>7×7</code> feature grid and average
+        across all positions, making it hard to localize small anatomical cues—while naive dataset splitting allows
+        visually similar slices from the <strong>6,400</strong> source originals (and <strong>33,984</strong> augmented
+        copies) to leak across training and test sets. Referring to the companion study
+        <em>"Regional Context for Alzheimer's MRI Severity Classification with ConvNeXt-Tiny"</em> and extending
+        Aksoy &amp; Daou (2025), this project eliminates train-before-augment leakage, explores multi-view regional
+        context (whole image + 8 geometric crops fused by self-attention) alongside <code>ShuffleNetV2 + Transformer</code>
+        and <code>MobileNetV3-Large</code>, applies validation temperature scaling (<code>T = 1.2445</code>), and
+        provides an interactive diagnostic console with XRAI visual explanations.
+      </p>
+
+      <div class="visual-showcase">
+        <div class="workstation-preview">
+          <img src="neuro-workstation-render.jpg" alt="Neuro-Diagnostic Workstation MRI and XRAI Console Interface" />
+          <div class="preview-sweep" aria-hidden="true"></div>
+          <div class="workstation-caption">
+            <div>
+              <strong>Neuro-Diagnostic Workstation UI</strong>
+              <span>Real-time MRI preprocessing, calibrated staging &amp; XRAI overlays</span>
+            </div>
+            <span class="live-chip"><span class="pulse-dot"></span> 4-Class Staging</span>
+          </div>
+        </div>
+
+        <div class="mri-samples-grid" aria-label="Sample MRI dementia severity stages">
+          <div class="mri-sample-card">
+            <div class="mri-sample-img-wrap">
+              <img src="samples/sample_nondemented.jpg" alt="NonDemented axial brain MRI slice" />
+              <div class="mri-mini-scan" aria-hidden="true"></div>
+            </div>
+            <div class="mri-sample-meta">
+              <strong>NonDemented</strong>
+              <span>3,200 scans</span>
+            </div>
+          </div>
+          <div class="mri-sample-card">
+            <div class="mri-sample-img-wrap">
+              <img src="samples/sample_verymild.jpg" alt="VeryMildDemented axial brain MRI slice" />
+              <div class="mri-mini-scan" aria-hidden="true"></div>
+            </div>
+            <div class="mri-sample-meta">
+              <strong>VeryMild</strong>
+              <span>2,240 scans</span>
+            </div>
+          </div>
+          <div class="mri-sample-card">
+            <div class="mri-sample-img-wrap">
+              <img src="samples/sample_mild.jpg" alt="MildDemented axial brain MRI slice" />
+              <div class="mri-mini-scan" aria-hidden="true"></div>
+            </div>
+            <div class="mri-sample-meta">
+              <strong>MildDemented</strong>
+              <span>896 scans</span>
+            </div>
+          </div>
+          <div class="mri-sample-card">
+            <div class="mri-sample-img-wrap">
+              <img src="samples/sample_moderate.jpg" alt="ModerateDemented axial brain MRI slice" />
+              <div class="mri-mini-scan" aria-hidden="true"></div>
+            </div>
+            <div class="mri-sample-meta">
+              <strong>Moderate</strong>
+              <span>64 scans</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audit-strip">
+        <div class="audit-stat">
+          <div class="audit-stat-val">6,400</div>
+          <div class="audit-stat-label">Unique Original MRI Scans<br>(4 Severity Folders)</div>
+        </div>
+        <div class="audit-stat">
+          <div class="audit-stat-val">200 Groups</div>
+          <div class="audit-stat-label">Similarity Components<br>(32 Slices Each @ 0.98)</div>
+        </div>
+        <div class="audit-stat">
+          <div class="audit-stat-val">0 / 928</div>
+          <div class="audit-stat-label">Grouped Test Overlap<br>(Down From 960 / 960)</div>
+        </div>
+        <div class="audit-stat">
+          <div class="audit-stat-val">T = 1.2445</div>
+          <div class="audit-stat-label">Post-Hoc Temperature<br>(960 Validation Scans)</div>
+        </div>
+      </div>
+
+      <div class="intro-grid">
+        <div class="intro-card">
+          <div class="intro-card-icon">🛡️</div>
+          <h3>Leakage-Audited Splitting</h3>
+          <p class="about-body">
+            Splits the 6,400 original scans before augmentation—using both image-level stratification
+            and similarity-graph group isolation (142 train / 29 val / 29 test groups) so visually related slices stay separated.
+          </p>
+        </div>
+
+        <div class="intro-card">
+          <div class="intro-card-icon">🔬</div>
+          <h3>Regional &amp; Hybrid Attention</h3>
+          <p class="about-body">
+            Evaluates both whole-image backbones (<code>MobileNetV3-Large</code>, <code>ConvNeXt-Tiny</code>) and attention-fused
+            architectures (9-view regional <code>ConvNeXt-Tiny</code> with 8 geometric crops and <code>ShuffleNetV2 + Transformer</code>).
+          </p>
+        </div>
+
+        <div class="intro-card">
+          <div class="intro-card-icon">🧠</div>
+          <h3>Calibrated XRAI Console</h3>
+          <p class="about-body">
+            Pairs temperature-scaled confidence scores with an interactive web terminal featuring clinical login, 1-click
+            MRI presets, 6-stage preprocessing visualization, and XRAI saliency overlays.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. How It Works -->
+    <section class="panel about-section" id="how-it-works">
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+
+      <div class="section-header-row">
+        <h2 class="panel-title">02 · How It Works</h2>
+        <span class="section-badge">Application &amp; Model Pipeline</span>
+      </div>
+
+      <p class="about-lead">
+        The system combines an interactive clinical web workflow in the browser and Node.js server with a leakage-free
+        PyTorch modeling pipeline for training, regional feature fusion, and confidence calibration.
+      </p>
+
+      <div class="visual-pipeline-banner">
+        <div class="vp-card">
+          <div class="vp-thumb-box">
+            <img src="samples/sample_mild.jpg" alt="Axial MRI slice divided into spatial patch grid" />
+            <div class="vp-grid-overlay" aria-hidden="true"></div>
+            <div class="mri-mini-scan" aria-hidden="true"></div>
+          </div>
+          <div class="vp-text">
+            <h4>7×7 Spatial Tokens &amp; Geometric Crops</h4>
+            <p>Each normalized 224×224 MRI slice is tokenized into a 7×7 grid (or paired with 8 Otsu-derived inner/outer brain crops) so local structures retain fine-grained focus.</p>
+          </div>
+        </div>
+
+        <div class="vp-card">
+          <div class="vp-thumb-box is-brain">
+            <img src="brain.png" alt="Glowing neural network brain visualization" />
+          </div>
+          <div class="vp-text">
+            <h4>Self-Attention Fusion &amp; XRAI Attribution</h4>
+            <p>Transformer self-attention combines regional context with the whole-brain view, while calibrated softmax (T = 1.2445) and XRAI overlays highlight key brain regions.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="workflow-sublabel"><span>⚡</span> Interactive Web Console Workflow</div>
+      <div class="workflow-grid">
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STEP 01</span>
+            <span class="workflow-icon">🔑</span>
+          </div>
+          <h3>Clinical Authentication</h3>
+          <p>
+            Users register or sign in via email/mobile and passkey. The backend server verifies credentials with
+            <code>bcryptjs</code> against MongoDB (with 6-digit OTP passkey recovery) and issues a session token.
+          </p>
+          <span class="workflow-actor">User → Node.js + MongoDB</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STEP 02</span>
+            <span class="workflow-icon">🖼️</span>
+          </div>
+          <h3>MRI Upload or Preset</h3>
+          <p>
+            On the Diagnostic Console, authenticated users drag-and-drop an axial T1/T2 MRI image (JPG / PNG)
+            or load one of the 4 built-in sample MRI slices.
+          </p>
+          <span class="workflow-actor">User → Console Dropzone</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STEP 03</span>
+            <span class="workflow-icon">⚙️</span>
+          </div>
+          <h3>6-Stage Preprocessing</h3>
+          <p>
+            The MRI is resized to <code>224×224</code> while the workstation animates Ingestion, Z-Score Normalization,
+            7×7 Patch Tokenization (49 tokens), Morphology, Transformer Attention, and Resolution.
+          </p>
+          <span class="workflow-actor">Canvas Pipeline → Engine</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STEP 04</span>
+            <span class="workflow-icon">📊</span>
+          </div>
+          <h3>Calibrated XRAI Readout</h3>
+          <p>
+            Morphological analysis and temperature-scaled probabilities (<code>T = 1.2445</code>) predict the dementia
+            stage. Selecting <strong>Classify + XRAI</strong> generates a Jet heatmap and top ~2% salient-region mask.
+          </p>
+          <span class="workflow-actor">Inference → Visual Readout</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STEP 05</span>
+            <span class="workflow-icon">💾</span>
+          </div>
+          <h3>Scan History Storage</h3>
+          <p>
+            Predictions, probability distributions, and XRAI flags are posted to <code>/api/scans</code> (and
+            <code>/api/predict</code> / <code>/api/explain</code>) and stored in MongoDB for <code>/api/stats</code>, with
+            in-memory fallback offline.
+          </p>
+          <span class="workflow-actor">REST API → Scan Collection</span>
+        </article>
+      </div>
+
+      <div class="workflow-sublabel"><span>🔬</span> Leakage-Free &amp; Regional Context Training Pipeline</div>
+      <div class="workflow-grid is-4col">
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STAGE A</span>
+            <span class="workflow-icon">🧩</span>
+          </div>
+          <h3>Similarity-Safe Partitioning</h3>
+          <p>
+            The data-splitting pipeline partitions the 6,400 originals before augmentation; the similarity-graph audit
+            groups <code>44×52</code> thumbnails (cosine similarity ≥ <code>0.98</code>) into 200 components so related
+            slices never cross train/val/test boundaries.
+          </p>
+          <span class="workflow-actor">6,400 Originals → Clean Folds</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STAGE B</span>
+            <span class="workflow-icon">📐</span>
+          </div>
+          <h3>Geometric Region Extraction</h3>
+          <p>
+            Multi-level Otsu thresholding, largest-component masking, symmetry midline search, and 1-pixel disk erosion
+            divide the foreground into 8 regions (left/right × upper/lower × inner/outer) plus the whole MRI (9 views),
+            with train-only augmentation (flip swaps side ID).
+          </p>
+          <span class="workflow-actor">1 Original → 9 Normalized Views</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STAGE C</span>
+            <span class="workflow-icon">🧬</span>
+          </div>
+          <h3>Backbone + Self-Attention</h3>
+          <p>
+            A shared encoder (<code>ConvNeXt-Tiny</code> yielding <code>7×7×768</code> → <code>256</code>-d vectors, or
+            <code>ShuffleNetV2</code> 49 spatial tokens → <code>512</code>-d) feeds a pre-norm Transformer encoder
+            (4-head attention over 9 views in ConvNeXt-Tiny; 8-head over 50 tokens in ShuffleNetV2+Transformer).
+          </p>
+          <span class="workflow-actor">CNN Grid → Transformer Readout</span>
+        </article>
+
+        <article class="workflow-step">
+          <div class="workflow-top">
+            <span class="workflow-num">STAGE D</span>
+            <span class="workflow-icon">⚖️</span>
+          </div>
+          <h3>Weighted Loss &amp; Calibration</h3>
+          <p>
+            Models train with class-weighted cross-entropy (addressing the 64-scan <code>ModerateDemented</code> class),
+            AdamW + cosine decay, macro-F1 checkpoint selection, and post-hoc validation temperature scaling.
+          </p>
+          <span class="workflow-actor">Logits / T → Honest Confidence</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Technology Stack Used -->
+    <section class="panel about-section" id="technology-stack">
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+
+      <div class="section-header-row">
+        <h2 class="panel-title">03 · Technology Stack Used</h2>
+        <span class="section-badge">Verified Codebase &amp; Reference Stack</span>
+      </div>
+
+      <div class="stack-categories">
+
+        <!-- Frontend -->
+        <div class="stack-category">
+          <h3 class="stack-cat-title"><span>🖥️</span> Frontend</h3>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 3h16l-1.5 15.5L12 21l-6.5-2.5L4 3z" />
+                  <path d="M8 8h8l-.4 4H9.5l.3 3 2.2.7 2.2-.7.2-1.8" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>HTML5</h4>
+                <p>Structures the front page, diagnostic console, login/signup portals, 3D brain visualizer, and this About page.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 3h16l-1.5 15.5L12 21l-6.5-2.5L4 3z" />
+                  <path d="M8 8h8l-6 4h5.5l-.4 3.2L12 16l-3.1-.8" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>CSS3</h4>
+                <p>Implements the cyber neuro-terminal design system, glassmorphic cards, HUD brackets, CRT scanlines, and responsive grids.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <path d="M10 9v6a2 2 0 0 1-2 2H7" />
+                  <path d="M14 15.5c.5.7 1.3 1 2.2 1 1.3 0 2.3-.7 2.3-1.8 0-1-.7-1.5-2-2l-.8-.3c-1-.4-1.5-.9-1.5-1.7 0-1 .9-1.7 2-1.7.9 0 1.6.3 2 .9" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>JavaScript &amp; Canvas 2D</h4>
+                <p>Powers client-side MRI analysis, the 6-stage workstation animation, authentication workflows, and interactive brain physics.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backend -->
+        <div class="stack-category">
+          <h3 class="stack-cat-title"><span>⚡</span> Backend</h3>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polygon points="12 2 20 6.5 20 17.5 12 22 4 17.5 4 6.5 12 2" />
+                  <path d="M9 15V9l6 6V9" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>Node.js (Built-in HTTP)</h4>
+                <p>Runs the application server with built-in Node modules to serve static views and REST endpoints (<code>/api/auth/*</code>, <code>/api/scans</code>, <code>/api/stats</code>, <code>/api/health</code>).</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  <circle cx="12" cy="15.5" r="1" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>bcryptjs &amp; Node Crypto</h4>
+                <p>Secures clinician passkeys with bcrypt hashing, migrates legacy credentials, and generates tokens and 6-digit reset OTPs.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>dotenv</h4>
+                <p>Loads environment configuration for custom server ports and database connection strings.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Database -->
+        <div class="stack-category">
+          <h3 class="stack-cat-title"><span>🗄️</span> Database</h3>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 2c3.5 3.5 5 6.8 5 10.2 0 3.7-2.2 6.8-5 8.8-2.8-2-5-5.1-5-8.8C7 8.8 8.5 5.5 12 2z" />
+                  <path d="M12 10v11" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>MongoDB</h4>
+                <p>Local document database (<code>alzheimers_mri</code>) storing clinician accounts, scan records, and password-reset OTPs.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <ellipse cx="12" cy="6" rx="7" ry="3" />
+                  <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+                  <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>Mongoose ODM</h4>
+                <p>Manages <code>User</code>, <code>Scan</code>, and <code>PasswordResetOtp</code> schemas, pre-save hooks, and stats aggregations via the database controller.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 7h16v10H4z" />
+                  <path d="M8 12h8M8 15h5" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>In-Memory Cache Fallback</h4>
+                <p>Retains diagnostic scan records in memory inside the backend server when MongoDB is unavailable.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI / ML -->
+        <div class="stack-category">
+          <h3 class="stack-cat-title"><span>🧠</span> AI / ML &amp; Explainability</h3>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3a9 9 0 1 0 6.4 15.4" />
+                  <path d="M15 5.5 17.5 3" />
+                  <circle cx="15" cy="9" r="1.5" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>PyTorch, Torchvision &amp; timm</h4>
+                <p>Supports <code>ConvNeXt-Tiny</code> (global &amp; 9-view regional attention), <code>ShuffleNetV2 + Transformer</code>, <code>MobileNetV3-Large</code>, ViT, and Swin.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="4" y="4" width="6" height="6" rx="1" />
+                  <rect x="14" y="4" width="6" height="6" rx="1" />
+                  <rect x="4" y="14" width="6" height="6" rx="1" />
+                  <rect x="14" y="14" width="6" height="6" rx="1" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>NumPy, SciPy &amp; Pillow</h4>
+                <p>Drives stratified &amp; similarity-graph splits, Otsu thresholding + morphological region masks, channel stats, and AdamW/cosine training.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 12c2.5-5 5.5-7 9-7s6.5 2 9 7c-2.5 5-5.5 7-9 7s-6.5-2-9-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>XRAI &amp; Temperature Scaling</h4>
+                <p>Produces saliency heatmaps and top ~2% salient-region contours alongside validation temperature calibration (<code>T = 1.2445</code>).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deployment -->
+        <div class="stack-category">
+          <h3 class="stack-cat-title"><span>🚀</span> Deployment &amp; Runtime</h3>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="14" rx="2" />
+                  <path d="M7 9l3 3-3 3M12 15h5" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>Node.js CLI / npm Scripts</h4>
+                <p>Launches the full application via <code>npm start</code> or <code>npm run dev</code> with automatic port fallback.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>Static Host / Live Server</h4>
+                <p>Runs standalone in any browser or VS Code Live Server directly from the web frontend without requiring Python at runtime.</p>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <div class="tech-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M9 11l3 3L20 6" />
+                  <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" />
+                </svg>
+              </div>
+              <div class="tech-info">
+                <h4>Automated Node Test Suites</h4>
+                <p>Verifies MongoDB authentication workflows and the 6-stage MRI preprocessing animator end to end.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. Uses of This Project -->
+    <section class="panel about-section" id="uses-of-this-project">
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+
+      <div class="section-header-row">
+        <h2 class="panel-title">04 · Uses of This Project</h2>
+        <span class="section-badge">Practical Applications</span>
+      </div>
+
+      <p class="about-lead">
+        Designed for research and education, the platform supports image-level dementia severity exploration,
+        explainable regional/XRAI inspection, and leakage-audited medical-AI experimentation.
+      </p>
+
+      <div class="uses-grid">
+        <article class="use-card">
+          <div class="use-icon">🩺</div>
+          <div class="use-content">
+            <h3>Image-Level Dementia Severity Staging</h3>
+            <p>
+              Evaluates 2D axial brain MRI slices across four severity levels—Non-Demented, Very Mild, Mild, and
+              Moderate—using custom uploads or built-in sample scans with temperature-scaled probabilities.
+            </p>
+            <span class="use-benefit">Benefit: Calibrated 4-class severity breakdown without 1.000 overconfidence</span>
+          </div>
+        </article>
+
+        <article class="use-card">
+          <div class="use-icon">🔬</div>
+          <div class="use-content">
+            <h3>Regional &amp; XRAI Visual Explainability</h3>
+            <p>
+              Pairs post-hoc XRAI attribution heatmaps and top ~2% salient-region contours in the console with geometric
+              crop analysis (inner core median 79.4% vs. outer ring 39.8% mask occupancy) to highlight influential brain areas.
+            </p>
+            <span class="use-benefit">Benefit: Reveals where predictions originate instead of opaque scores</span>
+          </div>
+        </article>
+
+        <article class="use-card">
+          <div class="use-icon">📚</div>
+          <div class="use-content">
+            <h3>Leakage-Audited Medical AI Benchmarking</h3>
+            <p>
+              Demonstrates how image-level vs. similarity-graph grouped splitting (reducing test-group overlap from
+              960/960 to 0/928) and macro-F1 / quadratic-weighted-kappa tracking prevent inflated Kaggle metrics.
+            </p>
+            <span class="use-benefit">Benefit: Teaches honest, reproducible evaluation on imbalanced MRI sets</span>
+          </div>
+        </article>
+
+        <article class="use-card">
+          <div class="use-icon">🏥</div>
+          <div class="use-content">
+            <h3>Clinical Workstation &amp; Audit Simulation</h3>
+            <p>
+              Provides an end-to-end authenticated neuro-diagnostic portal with clinician registration, OTP passkey
+              recovery, real-time 6-stage MRI preprocessing animation, and MongoDB scan history logs.
+            </p>
+            <span class="use-benefit">Benefit: Ready-to-demonstrate full-stack medical imaging workflow</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>Alzheimer's XRAI Neuro-Terminal v3.1 · Confidence values are temperature-scaled (T = 1.2445). Research &amp; education use only.</span>
+  </footer>
+
+  <!-- Notification Toast Container -->
+  <div class="auth-toast" id="auth-toast"></div>
+
+  <!-- Scripts -->
+  <script src="auth.js"></script>
+  <script src="auth-brain.js"></script>
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function syncAboutAuthUI() {
+      const container = document.getElementById('nav-auth-group');
+      const pillNav = document.getElementById('pill-nav');
+      const session = (typeof NeuroAuth !== 'undefined') ? NeuroAuth.getCurrentSession() : null;
+
+      if (session && session.user) {
+        const displayName = escapeHtml(session.user.name || session.user.fullName || 'Clinician');
+        if (pillNav) {
+          pillNav.innerHTML = `
+            <a href="index.html" class="pill-btn"><span class="icon">🧠</span>FRONT PAGE</a>
+            <a href="about.html" class="pill-btn active"><span class="icon">📘</span>ABOUT PROJECT</a>
+            <a href="console.html" class="pill-btn"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+            <button type="button" class="pill-btn user-profile-trigger" style="border-color: rgba(0, 240, 192, 0.4); color: var(--accent-cyan); font-weight: 600; cursor: pointer;" title="Click to view user details"><span class="icon">👤</span>${displayName} (Details)</button>
+            <button type="button" class="pill-btn" id="about-logout-btn" style="cursor: pointer;"><span class="icon">🚪</span>LOG OUT</button>
+          `;
+          document.getElementById('about-logout-btn')?.addEventListener('click', () => {
+            NeuroAuth.clearSession();
+            window.location.reload();
+          });
+        }
+
+        if (container) {
+          container.innerHTML = `
+            <div class="nav-user-badge">
+              <span class="user-profile-trigger" style="cursor: pointer; text-decoration: underline;" title="Click to view user details">👤 ${displayName}</span>
+              <button class="nav-logout-btn" id="topbar-logout-btn" title="Sign out">[Sign Out]</button>
+            </div>
+          `;
+          document.getElementById('topbar-logout-btn')?.addEventListener('click', () => {
+            NeuroAuth.clearSession();
+            window.location.reload();
+          });
+        }
+      } else if (container) {
+        container.innerHTML = `
+          <a href="login.html" class="nav-auth-btn"><span>🔑</span> Log In</a>
+          <a href="signup.html" class="nav-auth-btn"><span>👤</span> Sign Up</a>
+        `;
+      }
+    }
+
+    async function checkEngineStatus() {
+      const statusDot = document.getElementById('model-status');
+      const statusText = document.getElementById('model-status-text');
+      try {
+        const res = await fetch('/api/health');
+        if (res.ok) {
+          const data = await res.json();
+          const dbConnected = data.database?.includes('Connected') || data.mongodb?.connected;
+          if (statusDot) statusDot.className = 'status-dot online';
+          if (statusText) {
+            statusText.textContent = `Diagnostic Engine Active // ${dbConnected ? 'Database: Connected' : 'Database: Offline'}`;
+          }
+          return;
+        }
+      } catch (err) {
+        // Static mode fallback
+      }
+      if (statusDot) statusDot.className = 'status-dot online';
+      if (statusText) statusText.textContent = 'Edge Diagnostic Engine // Local Standalone Mode';
+    }
+
+    // Reveal sections smoothly on scroll
+    const aboutSections = document.querySelectorAll('.about-section');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      aboutSections.forEach((sec) => observer.observe(sec));
+    } else {
+      aboutSections.forEach((sec) => sec.classList.add('is-visible'));
+    }
+
+    syncAboutAuthUI();
+    checkEngineStatus();
+  </script>
+</body>
+</html>

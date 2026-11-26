@@ -1,0 +1,6 @@
+{
+  "temperature": 1.2445317506790161,
+  "architecture": "mobilenet_v3_large",
+  "model_file": "best_model.pth",
+  "val_samples": 960
+}

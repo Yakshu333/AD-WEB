@@ -1,0 +1,36 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Datasets, Zips and Extra Folders
+*.zip
+data/
+OriginalDataset/
+AugmentedAlzheimerDataset/
+Augmented Alzheimer MRI Dataset/
+Modified Alzheimer's Dataset/
+backups/
+
+# Model Checkpoints & Runs
+checkpoints/
+splits.json
+
+# OS specific files
+.DS_Store
+Thumbs.db
+*.crdownload
+
+# Environment variables
+.env
+*.env
+
+# Node.js
+node_modules/
+package-lock.json

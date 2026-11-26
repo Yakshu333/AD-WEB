@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinician Enrollment — Alzheimer's XRAI Neuro-Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="auth.css" />
+</head>
+
+<body>
+
+  <!-- ── CRT Scanlines Overlay ── -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ── Topbar Navigation (Matches brain-demo.html) ── -->
+  <header class="demo-topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="back-link">
+        <span class="icon">←</span> Interactive Brain Front Page
+      </a>
+      <a href="console.html" class="back-link">
+        <span class="icon">◉</span> Diagnostic Console
+      </a>
+      <a href="about.html" class="back-link">
+        <span class="icon">📘</span> About Project
+      </a>
+    </div>
+    <div class="demo-status">
+      <span class="pulse-dot"></span> Terminal Security // Credential Issuance
+    </div>
+  </header>
+
+  <!-- ── Main Hero Auth Container ── -->
+  <main class="auth-wrapper">
+    <!-- ── Pill Navigation (Matches brain-demo.html) ── -->
+    <nav class="pill-nav" aria-label="Authentication navigation">
+      <a href="index.html" class="pill-btn"><span class="icon">🧠</span>FRONT PAGE</a>
+      <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
+      <a href="signup.html" class="pill-btn active"><span class="icon">👤</span>SIGN UP</a>
+      <a href="login.html" class="pill-btn"><span class="icon">🔑</span>LOG IN</a>
+      <a href="console.html" class="pill-btn"><span class="icon">🔍</span>EXPLORE / CONSOLE</a>
+    </nav>
+
+    <!-- ── Central Cyber Auth Card ── -->
+    <section class="auth-card" id="signup-card">
+      <!-- HUD Corner Tech Accents -->
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="card-scanner"></div>
+
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="card-protocol">C L I N I C I A N &nbsp; E N R O L L M E N T &nbsp; // &nbsp; v 3 . 1</div>
+        <h1 class="card-title">REGISTRATION</h1>
+        <p class="card-desc">Enter your credentials to issue clinical clearance for MobileNet-V3 Alzheimer's MRI
+          detection.</p>
+      </div>
+
+      <!-- Signup Form -->
+      <form class="auth-form" id="signup-form">
+        <!-- 01 Name -->
+        <div class="form-group">
+          <label class="form-label" for="signup-name">
+            <span>Full Name</span>
+            <span class="form-label-tag">// 01 NAME</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="signup-name" class="auth-input" placeholder="e.g. Dr. Eleanor Vance" required
+              autocomplete="name" />
+          </div>
+        </div>
+
+        <!-- 02 Email ID -->
+        <div class="form-group">
+          <label class="form-label" for="signup-email">
+            <span>Email ID</span>
+            <span class="form-label-tag">// 02 EMAIL</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">✉</span>
+            <input type="email" id="signup-email" class="auth-input" placeholder="e.g. dr.vance@neuro.org" required
+              autocomplete="email" />
+          </div>
+        </div>
+
+        <!-- 03 Mobile Number -->
+        <div class="form-group">
+          <label class="form-label" for="signup-mobile">
+            <span>Mobile Number</span>
+            <span class="form-label-tag">// 03 MOBILE</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">📱</span>
+            <input type="tel" id="signup-mobile" class="auth-input" placeholder="e.g. 9876543210" required
+              autocomplete="tel" />
+          </div>
+        </div>
+
+        <!-- 04 Passkey -->
+        <div class="form-group">
+          <label class="form-label" for="signup-password">
+            <span>Access Passkey</span>
+            <span class="form-label-tag">// 04 PASSKEY</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="signup-password" class="auth-input"
+              placeholder="Create passkey (min 6 characters)…" required autocomplete="new-password" />
+            <button type="button" class="input-btn-toggle" id="btn-toggle-signup-pass"
+              aria-label="Toggle passkey visibility">👁</button>
+          </div>
+          <!-- Live Entropy Meter -->
+          <div class="strength-container">
+            <div class="strength-bar-track">
+              <div class="strength-seg" id="seg-1"></div>
+              <div class="strength-seg" id="seg-2"></div>
+              <div class="strength-seg" id="seg-3"></div>
+              <div class="strength-seg" id="seg-4"></div>
+            </div>
+            <div class="strength-meta">
+              <span>Entropy Rating:</span>
+              <span class="strength-label" id="strength-label">AWAITING KEY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 05 Confirm Passkey -->
+        <div class="form-group">
+          <label class="form-label" for="signup-confirm">
+            <span>Confirm Access Passkey</span>
+            <span class="form-label-tag">// 05 VERIFY PASSKEY</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">🛡</span>
+            <input type="password" id="signup-confirm" class="auth-input" placeholder="Re-enter access passkey…"
+              required autocomplete="new-password" />
+            <button type="button" class="input-btn-toggle" id="btn-toggle-confirm-pass"
+              aria-label="Toggle confirm passkey visibility">👁</button>
+          </div>
+          <div class="field-hint" id="match-hint">
+            <span>●</span> <span id="match-hint-text">Passkeys must match</span>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-submit" id="btn-signup-submit">
+          <span class="icon">🔐</span>
+          <span id="btn-signup-text">REGISTER CREDENTIALS & ISSUE TOKEN</span>
+        </button>
+
+        <!-- Live Terminal Stream Box -->
+        <div class="terminal-output" aria-live="polite">
+          <span class="terminal-prompt">&gt;</span>
+          <span class="terminal-text" id="terminal-text">TERMINAL READY: ENTER REGISTRATION CREDENTIALS...</span>
+          <span class="terminal-cursor"></span>
+        </div>
+      </form>
+
+      <!-- Switch To Login Link -->
+      <footer class="card-footer">
+        <span>Already hold verified clearance?</span>
+        <a href="login.html">Log In / Authenticate Terminal →</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div class="auth-toast" id="auth-toast"></div>
+
+  <!-- Scripts -->
+  <script src="auth.js"></script>
+  <script src="auth-brain.js"></script>
+  <script>
+    // ── Page Logic for Signup ──
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('signup-form');
+      const nameInput = document.getElementById('signup-name');
+      const emailInput = document.getElementById('signup-email');
+      const mobileInput = document.getElementById('signup-mobile');
+      const passInput = document.getElementById('signup-password');
+      const confirmInput = document.getElementById('signup-confirm');
+      const btnSubmit = document.getElementById('btn-signup-submit');
+      const btnSubmitText = document.getElementById('btn-signup-text');
+      const togglePassBtn = document.getElementById('btn-toggle-signup-pass');
+      const toggleConfirmBtn = document.getElementById('btn-toggle-confirm-pass');
+
+      const seg1 = document.getElementById('seg-1');
+      const seg2 = document.getElementById('seg-2');
+      const seg3 = document.getElementById('seg-3');
+      const seg4 = document.getElementById('seg-4');
+      const strengthLabel = document.getElementById('strength-label');
+      const matchHint = document.getElementById('match-hint');
+      const matchHintText = document.getElementById('match-hint-text');
+
+      // Live Database status query
+      NeuroAuth.checkDatabaseHealth?.().then(health => {
+        if (health && (health.mongodb?.connected || health.database?.includes('Connected'))) {
+          NeuroAuth.updateTerminal(`DB LINK: DATABASE CONNECTED // SECURE REST API`);
+        }
+      }).catch(() => { });
+
+      // Passkey Visibility Toggles
+      togglePassBtn.addEventListener('click', () => {
+        const isPass = passInput.type === 'password';
+        passInput.type = isPass ? 'text' : 'password';
+        togglePassBtn.textContent = isPass ? '🙈' : '👁';
+      });
+
+      toggleConfirmBtn.addEventListener('click', () => {
+        const isPass = confirmInput.type === 'password';
+        confirmInput.type = isPass ? 'text' : 'password';
+        toggleConfirmBtn.textContent = isPass ? '🙈' : '👁';
+      });
+
+      // Passkey matching logic
+      function checkPasskeyMatch() {
+        const pass = passInput.value;
+        const confirm = confirmInput.value;
+
+        if (!confirm) {
+          matchHint.className = 'field-hint';
+          matchHintText.textContent = 'Passkeys must match';
+          return;
+        }
+
+        if (pass === confirm) {
+          matchHint.className = 'field-hint valid';
+          matchHintText.textContent = '✓ Passkeys match successfully';
+        } else {
+          matchHint.className = 'field-hint invalid';
+          matchHintText.textContent = '✕ Passkeys do not match';
+        }
+      }
+
+      // Live Password Entropy Meter
+      passInput.addEventListener('input', () => {
+        const pass = passInput.value;
+        const res = NeuroAuth.calculatePasswordStrength(pass);
+
+        [seg1, seg2, seg3, seg4].forEach(s => s.className = 'strength-seg');
+
+        if (res.score >= 1) seg1.classList.add(res.class);
+        if (res.score >= 2) seg2.classList.add(res.class);
+        if (res.score >= 3) seg3.classList.add(res.class);
+        if (res.score >= 4) seg4.classList.add(res.class);
+
+        strengthLabel.textContent = res.label;
+        if (res.score === 1) strengthLabel.style.color = 'var(--error)';
+        else if (res.score === 2) strengthLabel.style.color = 'var(--warning)';
+        else if (res.score >= 3) strengthLabel.style.color = 'var(--cyan-primary)';
+        else strengthLabel.style.color = 'var(--text-dim)';
+
+        checkPasskeyMatch();
+      });
+
+      confirmInput.addEventListener('input', checkPasskeyMatch);
+
+      // Signup Form Submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
+        const mobile = mobileInput.value.trim();
+        const password = passInput.value;
+        const confirm = confirmInput.value;
+
+        if (!name || !email || !mobile || !password || !confirm) {
+          NeuroAuth.showToast('Please provide Name, Email ID, Mobile Number, Passkey, and Confirm Passkey.', 'error');
+          return;
+        }
+
+        if (mobile.replace(/\D/g, '').length < 7) {
+          NeuroAuth.showToast('Please enter a valid mobile number (at least 7-10 digits).', 'warning');
+          NeuroAuth.updateTerminal('FAILED: INVALID MOBILE NUMBER FORMAT');
+          return;
+        }
+
+        if (password.length < 6) {
+          NeuroAuth.showToast('Passkey must be at least 6 characters long.', 'warning');
+          NeuroAuth.updateTerminal('FAILED: INSUFFICIENT PASSKEY LENGTH (MIN 6 CHARS)');
+          return;
+        }
+
+        if (password !== confirm) {
+          NeuroAuth.showToast('Passkeys do not match. Please verify both passkey entries.', 'error');
+          NeuroAuth.updateTerminal('FAILED: PASSKEY VERIFICATION MISMATCH');
+          return;
+        }
+
+        // Immediate duplicate submission prevention
+        if (btnSubmit.disabled) return;
+        btnSubmit.disabled = true;
+        btnSubmitText.textContent = 'REGISTERING RECORD…';
+
+        NeuroAuth.updateTerminal('GENERATING CLINICAL ACCESS CERTIFICATE...');
+        await new Promise(r => setTimeout(r, 200));
+
+        NeuroAuth.updateTerminal(`STORING CREDENTIAL RECORD FOR [${name.toUpperCase()}]...`);
+
+        const regResult = await NeuroAuth.registerAsync({
+          name,
+          email,
+          mobile,
+          password,
+          clearanceLevel: 'LEVEL 3 (CLINICAL)',
+        });
+
+        if (!regResult.success) {
+          NeuroAuth.updateTerminal(`FAILED: ${regResult.error.toUpperCase()}`);
+          NeuroAuth.showToast(regResult.error, 'error');
+          btnSubmit.disabled = false;
+          btnSubmitText.textContent = 'REGISTER CREDENTIALS & ISSUE TOKEN';
+          return;
+        }
+
+        NeuroAuth.updateTerminal(`CREDENTIAL ISSUANCE COMPLETE [${regResult.source}] // TOKEN DISPATCHED`);
+        NeuroAuth.showToast(`Registration Successful! Welcome, ${name} (${regResult.source}).`, 'success');
+
+        await new Promise(r => setTimeout(r, 650));
+        NeuroAuth.updateTerminal('SESSION AUTHORIZED // REDIRECTING TO DIAGNOSTIC CONSOLE...');
+
+        setTimeout(() => {
+          window.location.href = 'console.html';
+        }, 800);
+      });
+    });
+  </script>
+</body>
+
+</html>

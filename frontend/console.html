@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnostic Console — Alzheimer's XRAI Neuro-Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ── CRT Scanlines Overlay (Matches brain-demo.html) ── -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ── Topbar Navigation (Matches brain-demo.html) ── -->
+  <header class="topbar">
+    <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+      <span class="brand-mark">◉</span>
+      <span class="brand-text">XRAI <span class="brand-sub">// severity console</span></span>
+    </a>
+
+    <div class="topbar-meta">
+      <span id="model-status" class="status-dot status-unknown"></span>
+      <span id="model-status-text">checking model…</span>
+    </div>
+
+    <nav class="topbar-nav">
+      <a href="about.html" class="nav-auth-btn"><span>📘</span> About Project</a>
+      <div class="nav-auth-group" id="nav-auth-group"></div>
+    </nav>
+  </header>
+
+  <!-- ── Hero Section (Matches brain-demo.html Format) ── -->
+  <section class="hero-format">
+    <div class="subtitle">N E U R O - D I A G N O S T I C &nbsp; T E R M I N A L &nbsp; // &nbsp; v 3 . 1</div>
+    <h1 class="main-title">ALZHEIMER'S<br>DETECTION</h1>
+    <p class="tagline">Scan-grade dementia staging powered by MobileNet-V3, with explainable XRAI attribution overlays.
+    </p>
+
+    <!-- ── Pill Navigation (Exact brain-demo.html format) ── -->
+    <nav class="pill-nav" aria-label="Terminal views">
+      <a href="index.html" class="pill-btn"><span class="icon">🧠</span>FRONT PAGE</a>
+      <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
+      <a href="signup.html" class="pill-btn"><span class="icon">👤</span>SIGN UP</a>
+      <a href="login.html" class="pill-btn"><span class="icon">🔑</span>LOG IN</a>
+      <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+    </nav>
+  </section>
+
+  <!-- ── Main Diagnostic Layout ── -->
+  <main class="layout">
+    <!-- Panel 1: Input scan -->
+    <section class="panel upload-panel">
+      <!-- HUD Corner Tech Accents -->
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+
+      <h2 class="panel-title">01 · Input scan</h2>
+      <input type="file" id="file-input" accept="image/*" hidden />
+
+      <!-- Sample Scans Presets -->
+      <div class="sample-scans-bar">
+        <span class="sample-label">⚡ Test Presets:</span>
+        <div class="sample-chips">
+          <button type="button" class="sample-chip" data-sample="samples/sample_nondemented.jpg"
+            title="Load NonDemented MRI sample">Non-Demented</button>
+          <button type="button" class="sample-chip" data-sample="samples/sample_verymild.jpg"
+            title="Load VeryMildDemented MRI sample">Very Mild</button>
+          <button type="button" class="sample-chip" data-sample="samples/sample_mild.jpg"
+            title="Load MildDemented MRI sample">Mild</button>
+          <button type="button" class="sample-chip" data-sample="samples/sample_moderate.jpg"
+            title="Load ModerateDemented MRI sample">Moderate</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <!-- Default Empty State -->
+        <div id="dropzone-empty" class="dropzone-empty">
+          <div class="dropzone-icon">▤</div>
+          <p>Drop a T1/T2 axial MRI slice here</p>
+          <p class="muted">or click to browse — .jpg / .png</p>
+        </div>
+
+        <!-- Locked State for Unauthenticated Preview Mode -->
+        <div id="dropzone-locked" class="dropzone-locked" hidden>
+          <div class="lock-shield-icon">🔒</div>
+          <p class="lock-lead">Clinical Clearance Required</p>
+          <p class="lock-sub">You are previewing the diagnostic console. To upload MRI scans and run the MobileNet-V3 /
+            XRAI model, please log in.</p>
+          <div class="dropzone-lock-actions">
+            <a href="login.html" class="lock-pill-btn lock-pill-primary"><span>🔑</span> Log In to Upload</a>
+            <a href="signup.html" class="lock-pill-btn"><span>👤</span> Sign Up</a>
+          </div>
+        </div>
+
+        <!-- Image Preview -->
+        <img id="preview-img" class="preview-img" alt="MRI Scan Preview" hidden />
+        <div id="dropzone-overlay" class="dropzone-overlay" hidden>
+          <span>↺ Click to replace scan</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button id="btn-predict" class="btn btn-secondary" disabled>
+          <span>⚡</span> Classify
+        </button>
+        <button id="btn-explain" class="btn btn-primary" disabled>
+          <span>🧠</span> Classify + XRAI
+        </button>
+      </div>
+
+      <p class="footnote">
+        Classify returns class probabilities only. Classify + XRAI additionally computes
+        region-based attribution (slower — segmentation + integrated gradients).
+      </p>
+    </section>
+
+    <!-- Panel 2: Diagnostic readout -->
+    <section class="panel results-panel">
+      <!-- HUD Corner Tech Accents -->
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+
+      <h2 class="panel-title">02 · Diagnostic readout</h2>
+
+      <div id="results-empty" class="empty-state">
+        <p>Awaiting input. Results will populate here once a scan is classified.</p>
+      </div>
+
+      <div id="results-body" hidden>
+        <div class="readout-row">
+          <div class="readout-label">Predicted class</div>
+          <div id="predicted-class" class="readout-value predicted-class">—</div>
+        </div>
+
+        <div class="readout-row">
+          <div class="readout-label">Calibrated confidence</div>
+          <div id="confidence-value" class="readout-value mono">—</div>
+        </div>
+        <div id="calibration-note" class="calibration-note"></div>
+
+        <div class="prob-bars" id="prob-bars"></div>
+
+        <div id="xrai-section" hidden>
+          <h3 class="panel-subtitle">XRAI attribution</h3>
+          <div class="xrai-grid">
+            <div class="xrai-cell">
+              <div class="xrai-label">Attribution heatmap</div>
+              <div class="xrai-scan-wrap">
+                <img id="heatmap-img" class="xrai-img" alt="XRAI Heatmap" />
+                <div id="scan-sweep" class="scan-sweep"></div>
+              </div>
+            </div>
+            <div class="xrai-cell">
+              <div class="xrai-label">Top salient regions</div>
+              <img id="salient-img" class="xrai-img" alt="Salient Regions Mask" />
+            </div>
+          </div>
+          <p class="xrai-interpretation">
+            Heatmap highlights brain regions most influential for the model's severity
+            classification. Bright regions in the salient map are the top ~2% highest-attribution
+            areas.
+          </p>
+        </div>
+      </div>
+
+      <div id="loading-state" class="loading-state" hidden>
+        <div class="loading-bar">
+          <div class="loading-fill"></div>
+        </div>
+        <p id="loading-text">Running inference…</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Real-Time MRI Preprocessing & Neural Analysis Workstation (Reference Video Interface) ── -->
+  <section id="preprocessing-overlay" class="preprocessing-overlay" hidden>
+    <!-- Ambient Grid Background -->
+    <div class="overlay-grid-bg" aria-hidden="true"></div>
+
+    <!-- 1. Top HUD Stage Navigation Bar -->
+    <div class="anim-topbar">
+      <div class="anim-top-left">
+        <span class="anim-brand-mark">◉</span>
+        <div class="anim-brand-text">
+          <span class="brand-title">NEURO-DIAGNOSTIC WORKSTATION</span>
+          <span class="brand-sub">// REAL-TIME PREPROCESSING &amp; ATTENTION ACCELERATOR</span>
+        </div>
+      </div>
+
+      <div class="anim-stage-pills" id="anim-stage-pills">
+        <div class="anim-stage-pill is-active" data-stage="1"><span class="pill-num">01</span> INGESTION</div>
+        <div class="anim-stage-pill" data-stage="2"><span class="pill-num">02</span> RESAMPLE &amp; Z-SCORE</div>
+        <div class="anim-stage-pill" data-stage="3"><span class="pill-num">03</span> PATCH TOKENS (7×7)</div>
+        <div class="anim-stage-pill" data-stage="4"><span class="pill-num">04</span> MORPHOLOGY</div>
+        <div class="anim-stage-pill" data-stage="5"><span class="pill-num">05</span> TRANSFORMER</div>
+        <div class="anim-stage-pill" data-stage="6"><span class="pill-num">06</span> RESOLUTION</div>
+      </div>
+
+      <div class="anim-top-right">
+        <span id="hud-timecode" class="hud-timecode">TIME: 00:00:00.00</span>
+        <div class="window-controls">
+          <span class="win-btn" title="Minimize">_</span>
+          <span class="win-btn" title="Expand">□</span>
+          <span class="win-btn win-close" id="anim-btn-close" title="Skip Animation">✕</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Main Workstation 3-Column Body -->
+    <div class="anim-body">
+      <!-- Left HUD Column -->
+      <aside class="anim-sidebar anim-sidebar-left">
+        <!-- Card 1: Transformation & Affine Registration -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">SPATIAL NORMALIZATION</span>
+            <span class="hud-tag">DOF: 12</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="telemetry-line"><span class="dim">MATRIX:</span> [R(3×3) | T(3×1)] AFFINE</div>
+            <div class="telemetry-line"><span class="dim">DENOISING:</span> NON-LOCAL MEANS COMPLETE</div>
+            <div class="telemetry-line"><span class="dim">ATLAS:</span> MNI152 BRAIN ALIGNMENT</div>
+            <div class="telemetry-line"><span class="dim">RESAMPLING:</span> BICUBIC → [224, 224, 3]</div>
+            <div class="telemetry-line highlight"><span class="dim">Z-SCORE:</span> μ=0.485, σ=0.229 SCALED</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Coordinates & Reticle Readout -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">COORDINATE RETICLE</span>
+            <span class="hud-tag">LIVE HU</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="coords-grid">
+              <div class="coord-box">
+                <span class="c-label">LATERAL (X)</span>
+                <span class="c-val" id="hud-coord-x">+14.28 mm</span>
+              </div>
+              <div class="coord-box">
+                <span class="c-label">A-P (Y)</span>
+                <span class="c-val" id="hud-coord-y">-22.45 mm</span>
+              </div>
+              <div class="coord-box">
+                <span class="c-label">AXIAL (Z)</span>
+                <span class="c-val" id="hud-coord-z">+32.40 mm</span>
+              </div>
+              <div class="coord-box">
+                <span class="c-label">VOXEL INTENSITY</span>
+                <span class="c-val highlight" id="hud-coord-val">182.4 HU</span>
+              </div>
+            </div>
+
+            <!-- Mini Telemetry Vector Metrics (Matching Reference Video) -->
+            <div class="vector-metrics">
+              <div class="v-row"><span>AXG ED:</span> <span class="mono">0.57%</span></div>
+              <div class="v-row"><span>AAP FET:</span> <span class="mono">5.59%</span></div>
+              <div class="v-row"><span>EXP EBP:</span> <span class="mono">5.89%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Deep Feature Embeddings -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">FEATURE PIPELINE</span>
+            <span class="hud-tag">CONV5</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="telemetry-line"><span class="dim">BACKBONE:</span> SHUFFLENET-V2 (1024-d)</div>
+            <div class="telemetry-line"><span class="dim">TOKENS:</span> 49 SPATIAL PATCHES (7×7)</div>
+            <div class="telemetry-line"><span class="dim">ATTENTION:</span> 8 MULTI-HEAD ENCODER</div>
+            <div class="telemetry-line"><span class="dim">POOLING:</span> [CLS] GLOBAL ATROPHY VECTOR</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Main Viewport (Canvas) -->
+      <div class="anim-viewport-container">
+        <!-- Top Scan Header (Matching Video) -->
+        <div class="viewport-header">
+          <div class="vh-title-wrap">
+            <span class="vh-step" id="hud-step-num">STEP 3/6</span>
+            <span class="vh-title" id="hud-stage-title">Spatial Normalization &amp; Affine Registration</span>
+          </div>
+          <span class="vh-sub" id="hud-stage-sub">Step Reode FOFFEDCKTE // Cerebral Tissue Isolated: 1,420cc</span>
+        </div>
+
+        <!-- 3D Master Canvas -->
+        <div class="canvas-wrapper">
+          <canvas id="mri-anim-canvas"></canvas>
+        </div>
+
+        <!-- Bottom Viewport Telemetry Scale (Matching Video) -->
+        <div class="viewport-telemetry-bar">
+          <div class="vtb-text">
+            <span>Z-Score Intensity Rescaling...</span>
+            <span>Non-Local Means Denoising Complete...</span>
+            <span class="mono">NODE: ON 184 0141 NO</span>
+          </div>
+          <div class="scale-ruler">
+            <span class="ruler-line"></span>
+            <span class="ruler-label">5 mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right HUD Column -->
+      <aside class="anim-sidebar anim-sidebar-right">
+        <!-- Card 1: Live Intensity Histogram -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">HISTOGRAMS &amp; INTENSITY</span>
+            <span class="hud-gauge-mini">96%</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="hist-canvas-wrap">
+              <canvas id="hud-hist-canvas"></canvas>
+            </div>
+            <div class="hist-metrics">
+              <span>MIN: 0.00</span>
+              <span>MEDIAN: 0.48</span>
+              <span>MAX: 1.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Anatomical Sector Telemetry -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">ANATOMICAL SECTORS</span>
+            <span class="hud-tag">ATROPHY</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="sector-item">
+              <div class="s-meta"><span>VENTRICULAR CAVITY</span><span class="s-val" id="hud-vent-val">0.142</span>
+              </div>
+              <div class="s-bar">
+                <div class="s-fill" style="width: 72%;"></div>
+              </div>
+            </div>
+            <div class="sector-item">
+              <div class="s-meta"><span>BILATERAL TEMPORAL</span><span class="s-val" id="hud-temp-val">0.428</span>
+              </div>
+              <div class="s-bar">
+                <div class="s-fill" style="width: 58%;"></div>
+              </div>
+            </div>
+            <div class="sector-item">
+              <div class="s-meta"><span>CORTICAL SULCAL EDGE</span><span class="s-val" id="hud-sulc-val">0.295</span>
+              </div>
+              <div class="s-bar">
+                <div class="s-fill" style="width: 44%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: XRAI Node Cache & Signal -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">NISTA CACHES // XRAI</span>
+            <span class="hud-gauge-mini">99%</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="waveform-box">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <div class="telemetry-line highlight" style="margin-top: 0.5rem;">
+              <span>DATA CACHED TO NODE-XRAI</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 3. Bottom HUD Progress Bar & Workstation Controls -->
+    <div class="anim-bottombar">
+      <!-- Sleek Glowing Progress Bar (Matching Video) -->
+      <div class="hud-progress-container">
+        <div class="hud-progress-track">
+          <div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="hud-progress-pct" id="hud-progress-pct">0%</div>
+      </div>
+
+      <!-- Action & Playback Controls -->
+      <div class="anim-controls">
+        <button type="button" class="anim-ctrl-btn" id="anim-btn-pause">
+          <span>⏸</span> Pause Scanner
+        </button>
+        <button type="button" class="anim-ctrl-btn" id="anim-btn-speed">
+          <span>⚡</span> Speed: 1.0x
+        </button>
+        <button type="button" class="anim-ctrl-btn" id="anim-btn-audio">
+          <span>🔇</span> Audio: OFF
+        </button>
+        <button type="button" class="anim-ctrl-btn anim-ctrl-primary" id="anim-btn-skip">
+          <span>⏩</span> Fast-Forward / Skip
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Confidence values are temperature-scaled — see calibrate.py. Not a diagnostic device; research/education use
+      only.</span>
+  </footer>
+
+  <!-- Notification Toast Container -->
+  <div class="auth-toast" id="auth-toast"></div>
+
+  <!-- Scripts -->
+  <script src="auth.js"></script>
+  <script src="auth-brain.js"></script>
+  <script>
+    // Auth & Preview Guard
+    function syncAuthUI() {
+      const container = document.getElementById('nav-auth-group');
+      const dropzone = document.getElementById('dropzone');
+      const dropzoneEmpty = document.getElementById('dropzone-empty');
+      const dropzoneLocked = document.getElementById('dropzone-locked');
+      const previewImg = document.getElementById('preview-img');
+      const fileInput = document.getElementById('file-input');
+      const pillNav = document.querySelector('.pill-nav');
+      const session = (typeof NeuroAuth !== 'undefined') ? NeuroAuth.getCurrentSession() : null;
+
+      if (session && session.user) {
+        // Authenticated: Full model access enabled. Never show "Log In to Upload" prompt.
+        if (dropzone) {
+          dropzone.classList.remove('is-locked');
+        }
+        if (dropzoneLocked) {
+          dropzoneLocked.hidden = true;
+          dropzoneLocked.style.display = 'none';
+        }
+        if (dropzoneEmpty) {
+          const hasImage = previewImg && !previewImg.hidden;
+          dropzoneEmpty.hidden = hasImage;
+          dropzoneEmpty.style.display = hasImage ? 'none' : '';
+        }
+        if (fileInput) {
+          fileInput.disabled = false;
+        }
+
+        // Update hero pill buttons when logged in (remove Login/Signup pills)
+        if (pillNav) {
+          pillNav.innerHTML = `
+            <a href="index.html" class="pill-btn"><span class="icon">🧠</span>FRONT PAGE</a>
+            <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
+            <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+            <button type="button" class="pill-btn user-profile-trigger" style="border-color: rgba(0, 240, 192, 0.4); color: var(--accent-cyan); font-weight: 600; cursor: pointer;" title="Click to view user details"><span class="icon">👤</span>${session.user.name || session.user.fullName} (Details)</button>
+            <button type="button" class="pill-btn" id="hero-logout-btn" style="cursor: pointer;"><span class="icon">🚪</span>LOG OUT</button>
+          `;
+          document.getElementById('hero-logout-btn')?.addEventListener('click', () => {
+            NeuroAuth.clearSession();
+            window.location.reload();
+          });
+        }
+
+        // Update topbar auth group
+        if (container) {
+          container.innerHTML = `
+            <div class="nav-user-badge">
+              <span class="user-profile-trigger" style="cursor: pointer; text-decoration: underline;" title="Click to view user details">👤 ${session.user.name || session.user.fullName}</span>
+              <button class="nav-logout-btn" id="topbar-logout-btn" title="Sign out">[Sign Out]</button>
+            </div>
+          `;
+          document.getElementById('topbar-logout-btn')?.addEventListener('click', () => {
+            NeuroAuth.clearSession();
+            window.location.reload();
+          });
+        }
+      } else {
+        // Unauthenticated preview mode: show login prompts
+        if (dropzone) {
+          dropzone.classList.add('is-locked');
+        }
+        if (dropzoneLocked) {
+          dropzoneLocked.hidden = false;
+          dropzoneLocked.style.display = 'flex';
+        }
+        if (dropzoneEmpty) {
+          dropzoneEmpty.hidden = true;
+          dropzoneEmpty.style.display = 'none';
+        }
+        if (fileInput) {
+          fileInput.disabled = true;
+        }
+
+        if (pillNav) {
+          pillNav.innerHTML = `
+            <a href="index.html" class="pill-btn"><span class="icon">🧠</span>FRONT PAGE</a>
+            <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
+            <a href="signup.html" class="pill-btn"><span class="icon">👤</span>SIGN UP</a>
+            <a href="login.html" class="pill-btn"><span class="icon">🔑</span>LOG IN</a>
+            <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
+          `;
+        }
+
+        if (container) {
+          container.innerHTML = `
+            <a href="login.html" class="nav-auth-btn"><span>🔑</span> Log In</a>
+            <a href="signup.html" class="nav-auth-btn"><span>👤</span> Sign Up</a>
+          `;
+        }
+      }
+    }
+
+    // Run immediately on page load and expose globally
+    syncAuthUI();
+    window.syncAuthUI = syncAuthUI;
+  </script>
+  <script src="mri-preprocessor-anim.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

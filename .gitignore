@@ -20,6 +20,8 @@ Modified Alzheimer's Dataset/
 backups/
 !frontend/samples/
 !frontend/samples/**
+!samples/
+!samples/**
 
 # Model Checkpoints & Runs
 checkpoints/

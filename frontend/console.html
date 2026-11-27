@@ -138,22 +138,65 @@
       </div>
 
       <div id="results-body" hidden>
-        <div class="readout-row">
-          <div class="readout-label">Predicted class</div>
-          <div id="predicted-class" class="readout-value predicted-class">—</div>
+        <!-- Hero Classification Summary + Circular Confidence Gauge -->
+        <div class="readout-hero-card">
+          <div class="readout-hero-meta">
+            <div class="readout-label">Predicted clinical stage</div>
+            <div id="predicted-class" class="readout-value predicted-class">—</div>
+            <div id="severity-badge" class="severity-badge">CDR 0.0 · NORMAL</div>
+            <div id="calibration-note" class="calibration-note"></div>
+          </div>
+
+          <div class="confidence-gauge" aria-label="Calibrated confidence gauge">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+              <circle class="gauge-track" cx="50" cy="50" r="42" />
+              <circle id="confidence-ring-circle" class="gauge-progress" cx="50" cy="50" r="42" />
+            </svg>
+            <div class="gauge-center">
+              <span id="confidence-value" class="gauge-pct mono">—</span>
+              <span class="gauge-sub">CONFIDENCE</span>
+            </div>
+          </div>
         </div>
 
-        <div class="readout-row">
-          <div class="readout-label">Calibrated confidence</div>
-          <div id="confidence-value" class="readout-value mono">—</div>
+        <!-- Morphological Biomarker Telemetry -->
+        <div class="biomarker-grid" aria-label="Morphological MRI biomarkers">
+          <div class="biomarker-card">
+            <div class="biomarker-label">Ventricular Ratio</div>
+            <div id="metric-vent-val" class="biomarker-val mono">—</div>
+            <div id="metric-vent-tag" class="biomarker-tag">—</div>
+          </div>
+          <div class="biomarker-card">
+            <div class="biomarker-label">Temporal Density</div>
+            <div id="metric-temp-val" class="biomarker-val mono">—</div>
+            <div id="metric-temp-tag" class="biomarker-tag">—</div>
+          </div>
+          <div class="biomarker-card">
+            <div class="biomarker-label">Cortical Sulcal</div>
+            <div id="metric-sulcal-val" class="biomarker-val mono">—</div>
+            <div id="metric-sulcal-tag" class="biomarker-tag">—</div>
+          </div>
         </div>
-        <div id="calibration-note" class="calibration-note"></div>
 
         <div class="prob-bars" id="prob-bars"></div>
 
+        <!-- Automated Clinical Impression -->
+        <div id="clinical-summary-box" class="clinical-summary-box">
+          <div class="clinical-summary-title">CLINICAL IMPRESSION SUMMARY</div>
+          <p id="clinical-summary-text" class="clinical-summary-text">—</p>
+        </div>
+
+        <!-- Enhanced XRAI Attribution Viewer -->
         <div id="xrai-section" hidden>
-          <h3 class="panel-subtitle">XRAI attribution</h3>
-          <div class="xrai-grid">
+          <div class="xrai-header-row">
+            <h3 class="panel-subtitle" style="margin: 0;">XRAI attribution</h3>
+            <div class="xrai-mode-tabs" role="tablist" aria-label="XRAI view mode">
+              <button type="button" id="xrai-tab-grid" class="xrai-mode-btn is-active" data-mode="grid">Side-by-Side</button>
+              <button type="button" id="xrai-tab-split" class="xrai-mode-btn" data-mode="split">Split Compare</button>
+            </div>
+          </div>
+
+          <div id="xrai-grid-view" class="xrai-grid">
             <div class="xrai-cell">
               <div class="xrai-label">Attribution heatmap</div>
               <div class="xrai-scan-wrap">
@@ -166,12 +209,45 @@
               <img id="salient-img" class="xrai-img" alt="Salient Regions Mask" />
             </div>
           </div>
+
+          <div id="xrai-split-view" class="xrai-split-wrap" hidden>
+            <div class="xrai-split-stage">
+              <img id="split-orig-img" class="xrai-split-base" alt="Original MRI Slice" />
+              <div id="split-overlay-clip" class="xrai-split-overlay">
+                <img id="split-heat-img" class="xrai-split-heat" alt="XRAI Attribution Overlay" />
+              </div>
+              <div id="split-divider-line" class="xrai-split-divider"></div>
+              <span class="split-tag split-tag-left">ORIGINAL MRI</span>
+              <span class="split-tag split-tag-right">XRAI HEATMAP</span>
+            </div>
+            <input type="range" id="xrai-split-range" class="xrai-split-slider" min="0" max="100" value="55" aria-label="XRAI overlay split slider" />
+          </div>
+
+          <!-- Attribution Scale Legend -->
+          <div class="xrai-legend">
+            <span>0.0 Low Attribution</span>
+            <div class="xrai-legend-bar" aria-hidden="true"></div>
+            <span>1.0 High Saliency</span>
+          </div>
+
           <p class="xrai-interpretation">
             Heatmap highlights brain regions most influential for the model's severity
             classification. Bright regions in the salient map are the top ~2% highest-attribution
             areas.
           </p>
         </div>
+
+        <!-- Export & Print Controls -->
+        <div class="readout-actions">
+          <button type="button" id="btn-export-json" class="btn-hud-sm">⬇ Export JSON Report</button>
+          <button type="button" id="btn-print-report" class="btn-hud-sm">🖨 Print Clinical Summary</button>
+        </div>
+      </div>
+
+      <!-- Recent Scans History Strip -->
+      <div id="recent-scans-wrap" class="recent-scans-wrap" hidden>
+        <div class="recent-scans-header">RECENT SCAN LOG</div>
+        <div id="recent-scans-list" class="recent-scans-list"></div>
       </div>
 
       <div id="loading-state" class="loading-state" hidden>
@@ -194,16 +270,16 @@
         <span class="anim-brand-mark">◉</span>
         <div class="anim-brand-text">
           <span class="brand-title">NEURO-DIAGNOSTIC WORKSTATION</span>
-          <span class="brand-sub">// REAL-TIME PREPROCESSING &amp; ATTENTION ACCELERATOR</span>
+          <span class="brand-sub">// REGIONAL V3 PREPROCESSING &amp; 9-VIEW ATTENTION PIPELINE</span>
         </div>
       </div>
 
       <div class="anim-stage-pills" id="anim-stage-pills">
         <div class="anim-stage-pill is-active" data-stage="1"><span class="pill-num">01</span> INGESTION</div>
-        <div class="anim-stage-pill" data-stage="2"><span class="pill-num">02</span> RESAMPLE &amp; Z-SCORE</div>
-        <div class="anim-stage-pill" data-stage="3"><span class="pill-num">03</span> PATCH TOKENS (7×7)</div>
-        <div class="anim-stage-pill" data-stage="4"><span class="pill-num">04</span> MORPHOLOGY</div>
-        <div class="anim-stage-pill" data-stage="5"><span class="pill-num">05</span> TRANSFORMER</div>
+        <div class="anim-stage-pill" data-stage="2"><span class="pill-num">02</span> NORM &amp; OTSU</div>
+        <div class="anim-stage-pill" data-stage="3"><span class="pill-num">03</span> 9-VIEW CROPS</div>
+        <div class="anim-stage-pill" data-stage="4"><span class="pill-num">04</span> CONVNEXT (7×7)</div>
+        <div class="anim-stage-pill" data-stage="5"><span class="pill-num">05</span> 4-HEAD ATTN</div>
         <div class="anim-stage-pill" data-stage="6"><span class="pill-num">06</span> RESOLUTION</div>
       </div>
 
@@ -221,80 +297,79 @@
     <div class="anim-body">
       <!-- Left HUD Column -->
       <aside class="anim-sidebar anim-sidebar-left">
-        <!-- Card 1: Transformation & Affine Registration -->
+        <!-- Card 1: Grayscale & Tensor Preparation -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">SPATIAL NORMALIZATION</span>
-            <span class="hud-tag">DOF: 12</span>
+            <span class="hud-card-title">GRAYSCALE &amp; TENSOR PREP</span>
+            <span class="hud-tag">224×224</span>
           </div>
           <div class="hud-card-body">
-            <div class="telemetry-line"><span class="dim">MATRIX:</span> [R(3×3) | T(3×1)] AFFINE</div>
-            <div class="telemetry-line"><span class="dim">DENOISING:</span> NON-LOCAL MEANS COMPLETE</div>
-            <div class="telemetry-line"><span class="dim">ATLAS:</span> MNI152 BRAIN ALIGNMENT</div>
-            <div class="telemetry-line"><span class="dim">RESAMPLING:</span> BICUBIC → [224, 224, 3]</div>
-            <div class="telemetry-line highlight"><span class="dim">Z-SCORE:</span> μ=0.485, σ=0.229 SCALED</div>
+            <div class="telemetry-line"><span class="dim">INPUT:</span> <span id="hud-input-shape">176×208 → 224×224 BILINEAR</span></div>
+            <div class="telemetry-line"><span class="dim">INTENSITY:</span> GRAYSCALE [0, 1] × 3 CH</div>
+            <div class="telemetry-line"><span class="dim">NORM μ:</span> (0.485, 0.456, 0.406)</div>
+            <div class="telemetry-line"><span class="dim">NORM σ:</span> (0.229, 0.224, 0.225)</div>
+            <div class="telemetry-line highlight"><span class="dim">SEG:</span> MULTI-OTSU 3-BAND + DISK-2</div>
           </div>
         </div>
 
-        <!-- Card 2: Coordinates & Reticle Readout -->
+        <!-- Card 2: Geometric Region Extractor -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">COORDINATE RETICLE</span>
-            <span class="hud-tag">LIVE HU</span>
+            <span class="hud-card-title">GEOMETRIC EXTRACTOR</span>
+            <span class="hud-tag">IDs 0–8</span>
           </div>
           <div class="hud-card-body">
             <div class="coords-grid">
               <div class="coord-box">
-                <span class="c-label">LATERAL (X)</span>
-                <span class="c-val" id="hud-coord-x">+14.28 mm</span>
+                <span class="c-label">CENTROID X̄</span>
+                <span class="c-val" id="hud-coord-x">112.0 px</span>
               </div>
               <div class="coord-box">
-                <span class="c-label">A-P (Y)</span>
-                <span class="c-val" id="hud-coord-y">-22.45 mm</span>
+                <span class="c-label">CENTROID Ȳ</span>
+                <span class="c-val" id="hud-coord-y">112.0 px</span>
               </div>
               <div class="coord-box">
-                <span class="c-label">AXIAL (Z)</span>
-                <span class="c-val" id="hud-coord-z">+32.40 mm</span>
+                <span class="c-label">MIDLINE (m)</span>
+                <span class="c-val" id="hud-coord-z">col 112</span>
               </div>
               <div class="coord-box">
-                <span class="c-label">VOXEL INTENSITY</span>
-                <span class="c-val highlight" id="hud-coord-val">182.4 HU</span>
+                <span class="c-label">MASK |M|</span>
+                <span class="c-val highlight" id="hud-coord-val">— px</span>
               </div>
             </div>
 
-            <!-- Mini Telemetry Vector Metrics (Matching Reference Video) -->
             <div class="vector-metrics">
-              <div class="v-row"><span>AXG ED:</span> <span class="mono">0.57%</span></div>
-              <div class="v-row"><span>AAP FET:</span> <span class="mono">5.59%</span></div>
-              <div class="v-row"><span>EXP EBP:</span> <span class="mono">5.89%</span></div>
+              <div class="v-row"><span>INNER OCC:</span> <span class="mono" id="hud-inner-occ">—%</span></div>
+              <div class="v-row"><span>OUTER OCC:</span> <span class="mono" id="hud-outer-occ">—%</span></div>
+              <div class="v-row"><span>VIEWS:</span> <span class="mono">8 CROPS + ID 8</span></div>
             </div>
           </div>
         </div>
 
-        <!-- Card 3: Deep Feature Embeddings -->
+        <!-- Card 3: V3 Model Pipeline -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">FEATURE PIPELINE</span>
-            <span class="hud-tag">CONV5</span>
+            <span class="hud-card-title">V3 FEATURE PIPELINE</span>
+            <span class="hud-tag">256-d</span>
           </div>
           <div class="hud-card-body">
-            <div class="telemetry-line"><span class="dim">BACKBONE:</span> SHUFFLENET-V2 (1024-d)</div>
-            <div class="telemetry-line"><span class="dim">TOKENS:</span> 49 SPATIAL PATCHES (7×7)</div>
-            <div class="telemetry-line"><span class="dim">ATTENTION:</span> 8 MULTI-HEAD ENCODER</div>
-            <div class="telemetry-line"><span class="dim">POOLING:</span> [CLS] GLOBAL ATROPHY VECTOR</div>
+            <div class="telemetry-line"><span class="dim">BACKBONE:</span> CONVNEXT-TINY (768-d)</div>
+            <div class="telemetry-line"><span class="dim">GRID AVG:</span> 7×7 SPATIAL → PROJ 256</div>
+            <div class="telemetry-line"><span class="dim">ATTENTION:</span> 1 LAYER · 4 HEADS (9×9)</div>
+            <div class="telemetry-line"><span class="dim">READOUT:</span> TOKEN T'₈ → 4 CLASSES</div>
           </div>
         </div>
       </aside>
 
       <!-- Center Main Viewport (Canvas) -->
       <div class="anim-viewport-container">
-        <!-- Top Scan Header (Matching Video) -->
+        <!-- Top Scan Header -->
         <div class="viewport-header">
           <div class="vh-title-wrap">
-            <span class="vh-step" id="hud-step-num">STEP 3/6</span>
-            <span class="vh-title" id="hud-stage-title">Spatial Normalization &amp; Affine Registration</span>
+            <span class="vh-step" id="hud-step-num">STEP 1/6</span>
+            <span class="vh-title" id="hud-stage-title">JPEG Ingestion &amp; Resized Array Prep</span>
           </div>
-          <span class="vh-sub" id="hud-stage-sub">Step Reode FOFFEDCKTE // Cerebral Tissue Isolated: 1,420cc</span>
+          <span class="vh-sub" id="hud-stage-sub">Decoding grayscale slice -> Scaling [0, 1] -> Target [224 × 224]</span>
         </div>
 
         <!-- 3D Master Canvas -->
@@ -302,76 +377,76 @@
           <canvas id="mri-anim-canvas"></canvas>
         </div>
 
-        <!-- Bottom Viewport Telemetry Scale (Matching Video) -->
+        <!-- Bottom Viewport Telemetry Scale -->
         <div class="viewport-telemetry-bar">
           <div class="vtb-text">
-            <span>Z-Score Intensity Rescaling...</span>
-            <span>Non-Local Means Denoising Complete...</span>
-            <span class="mono">NODE: ON 184 0141 NO</span>
+            <span id="hud-vtb-op">Multi-Otsu 3-Band Partitioning...</span>
+            <span id="hud-vtb-geom">Disk-1 Inner/Outer Split Active...</span>
+            <span class="mono" id="hud-vtb-tensor">TENSOR: [1, 9, 3, 224, 224]</span>
           </div>
           <div class="scale-ruler">
             <span class="ruler-line"></span>
-            <span class="ruler-label">5 mm</span>
+            <span class="ruler-label">224 px</span>
           </div>
         </div>
       </div>
 
       <!-- Right HUD Column -->
       <aside class="anim-sidebar anim-sidebar-right">
-        <!-- Card 1: Live Intensity Histogram -->
+        <!-- Card 1: Live Intensity Histogram & Multi-Otsu Thresholds -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">HISTOGRAMS &amp; INTENSITY</span>
-            <span class="hud-gauge-mini">96%</span>
+            <span class="hud-card-title">HISTOGRAM &amp; MULTI-OTSU</span>
+            <span class="hud-gauge-mini" id="hud-otsu-badge">3-BAND</span>
           </div>
           <div class="hud-card-body">
             <div class="hist-canvas-wrap">
               <canvas id="hud-hist-canvas"></canvas>
             </div>
             <div class="hist-metrics">
-              <span>MIN: 0.00</span>
-              <span>MEDIAN: 0.48</span>
-              <span>MAX: 1.00</span>
+              <span id="hud-hist-t1">T1: —</span>
+              <span id="hud-hist-med">MED: —</span>
+              <span id="hud-hist-t2">T2: —</span>
             </div>
           </div>
         </div>
 
-        <!-- Card 2: Anatomical Sector Telemetry -->
+        <!-- Card 2: Morphological & Signal Metrics -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">ANATOMICAL SECTORS</span>
-            <span class="hud-tag">ATROPHY</span>
+            <span class="hud-card-title">MORPHOLOGY METRICS</span>
+            <span class="hud-tag">SCALED</span>
           </div>
           <div class="hud-card-body">
             <div class="sector-item">
-              <div class="s-meta"><span>VENTRICULAR CAVITY</span><span class="s-val" id="hud-vent-val">0.142</span>
+              <div class="s-meta"><span>VENTRICULAR RATIO</span><span class="s-val" id="hud-vent-val">—</span>
               </div>
               <div class="s-bar">
-                <div class="s-fill" style="width: 72%;"></div>
+                <div class="s-fill" id="hud-vent-bar" style="width: 0%;"></div>
               </div>
             </div>
             <div class="sector-item">
-              <div class="s-meta"><span>BILATERAL TEMPORAL</span><span class="s-val" id="hud-temp-val">0.428</span>
+              <div class="s-meta"><span>TEMPORAL DENSITY</span><span class="s-val" id="hud-temp-val">—</span>
               </div>
               <div class="s-bar">
-                <div class="s-fill" style="width: 58%;"></div>
+                <div class="s-fill" id="hud-temp-bar" style="width: 0%;"></div>
               </div>
             </div>
             <div class="sector-item">
-              <div class="s-meta"><span>CORTICAL SULCAL EDGE</span><span class="s-val" id="hud-sulc-val">0.295</span>
+              <div class="s-meta"><span>CORTICAL SULCAL</span><span class="s-val" id="hud-sulc-val">—</span>
               </div>
               <div class="s-bar">
-                <div class="s-fill" style="width: 44%;"></div>
+                <div class="s-fill" id="hud-sulc-bar" style="width: 0%;"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Card 3: XRAI Node Cache & Signal -->
+        <!-- Card 3: 9-View Token Signal -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">NISTA CACHES // XRAI</span>
-            <span class="hud-gauge-mini">99%</span>
+            <span class="hud-card-title">REGIONAL VIEW TOKENS</span>
+            <span class="hud-gauge-mini">9×256</span>
           </div>
           <div class="hud-card-body">
             <div class="waveform-box">
@@ -385,7 +460,7 @@
               <div class="wave-bar"></div>
             </div>
             <div class="telemetry-line highlight" style="margin-top: 0.5rem;">
-              <span>DATA CACHED TO NODE-XRAI</span>
+              <span id="hud-token-status">IDs 0–7 CROPS + ID 8 FULL → T'₈</span>
             </div>
           </div>
         </div>

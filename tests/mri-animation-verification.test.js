@@ -40,6 +40,7 @@ class MockCanvasContext {
   measureText(text) { return { width: (text || '').length * 6 }; }
   fillText() {}
   drawImage() { this.calls.push('drawImage'); }
+  putImageData() { this.calls.push('putImageData'); }
   getImageData(x, y, w, h) {
     const data = new Uint8ClampedArray(w * h * 4);
     // Fill with synthetic brain-like pixel luminance
@@ -82,9 +83,11 @@ global.window = {
   addEventListener: () => {},
   removeEventListener: () => {},
   requestAnimationFrame: (cb) => setTimeout(cb, 16),
+  cancelAnimationFrame: (id) => clearTimeout(id),
 };
 
 global.requestAnimationFrame = global.window.requestAnimationFrame;
+global.cancelAnimationFrame = global.window.cancelAnimationFrame;
 
 global.Image = class {
   constructor() {
@@ -193,6 +196,12 @@ runTest('prepareImageArtifacts extracts exactly 49 patches (7x7) and structural 
 
   const temporalPatch = animator.patchCanvases.find(p => p.row === 4 && p.col === 1);
   assert(temporalPatch && temporalPatch.isTemporal, 'Lateral patch (4,1) must be marked as temporal sector');
+
+  // Check PDF-aligned 9 geometric views (IDs 0-7 tight crops + ID 8 whole-slice view) & Multi-Otsu stats
+  assert.strictEqual(animator.geometricViews.length, 9, 'Must extract 8 geometric crops (IDs 0-7) + 1 full view (ID 8)');
+  assert.strictEqual(animator.geometricViews[8].isFull, true, 'View ID 8 must represent the whole resized slice');
+  assert(animator.geometryStats.otsuT1 < animator.geometryStats.otsuT2, 'Multi-Otsu thresholds must preserve T1 < T2');
+  assert(animator.geometryStats.maskAreaPx > 0, 'Foreground mask area must be positive for synthetic brain slice');
 });
 
 // 3. 3D Perspective Projection Mathematics
@@ -318,6 +327,35 @@ runTest('setInferenceData correctly pre-caches XRAI attribution maps and updates
   assert.strictEqual(animator.inferenceData.predicted_class, 'ModerateDemented');
   assert(animator.xraiHeatmapImg !== null, 'Heatmap image element must be initialized');
   assert(animator.xraiSalientImg !== null, 'Salient mask image element must be initialized');
+});
+
+// 7. Re-start Timing Reset & Multi-Stage Frame Rendering Check
+runTest('Re-starting resets lastTimestamp and renders all 6 stages cleanly without skipping', () => {
+  const overlay = new MockElement('section', 'preprocessing-overlay');
+  const canvas = new MockElement('canvas', 'mri-anim-canvas');
+  canvas.width = 800;
+  canvas.height = 600;
+  const animator = new MriPreprocessingAnimator({
+    container: overlay,
+    canvas: canvas,
+    histCanvas: new MockElement(),
+  });
+
+  animator.lastTimestamp = 999999;
+  const mockImg = { naturalWidth: 176, naturalHeight: 208, width: 176, height: 208 };
+  animator.start(mockImg, true, { predicted_class: 'VeryMildDemented', confidence: 0.72, metrics: { ventRatio: 0.08, tempRatio: 0.05, sulcalRatio: 0.04 } });
+
+  assert.strictEqual(animator.lastTimestamp, null, 'start() must reset lastTimestamp so second run never jumps elapsed time');
+
+  [500, 2500, 5000, 7500, 10000, 12000].forEach((ms) => {
+    animator.elapsedTime = ms;
+    animator.lastTimestamp = 1000;
+    animator.render(1016);
+    assert(animator.elapsedTime < animator.totalDuration, `Frame at ${ms}ms must render without prematurely completing`);
+  });
+
+  animator.completeSequence();
+  assert.strictEqual(animator.isRunning, false);
 });
 
 console.log(`\nResults: ${passedTests}/${totalTests} tests passed (${Math.round((passedTests/totalTests)*100)}%)\n`);

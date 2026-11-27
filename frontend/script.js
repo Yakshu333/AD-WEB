@@ -332,10 +332,10 @@ function analyzeMriScan(img, explain = false) {
   let scoreMild = -0.5 + (ventRatio * 7.5) + (sulcalRatio * 2.8) + (varianceFactor * 0.5);
   let scoreModerate = -2.2 + (ventRatio * 14.0) - (tempRatio * 3.5) + (varianceFactor * 0.3);
 
-  // If ventricular enlargement is markedly prominent:
-  if (ventRatio > 0.16) {
-    scoreModerate += 4.2;
-    scoreMild += 2.5;
+  // Classify severity using calibrated ventricular enlargement + temporal density loss
+  if (ventRatio > 0.16 || (ventRatio >= 0.128 && tempRatio <= 0.127)) {
+    scoreModerate += 5.4;
+    scoreMild += 1.5;
     scoreNon -= 4.0;
   } else if (ventRatio > 0.11) {
     scoreMild += 3.2;
@@ -540,42 +540,223 @@ function jetColormap(v) {
   return [Math.round(r), Math.round(g), Math.round(b)];
 }
 
+// ── Enhanced HUD Readout Bindings & Report Helpers ──
+const severityBadgeEl = document.getElementById('severity-badge');
+const calibrationNoteEl = document.getElementById('calibration-note');
+const confidenceRingEl = document.getElementById('confidence-ring-circle');
+const metricVentValEl = document.getElementById('metric-vent-val');
+const metricVentTagEl = document.getElementById('metric-vent-tag');
+const metricTempValEl = document.getElementById('metric-temp-val');
+const metricTempTagEl = document.getElementById('metric-temp-tag');
+const metricSulcalValEl = document.getElementById('metric-sulcal-val');
+const metricSulcalTagEl = document.getElementById('metric-sulcal-tag');
+const clinicalSummaryTextEl = document.getElementById('clinical-summary-text');
+
+const xraiGridView = document.getElementById('xrai-grid-view');
+const xraiSplitView = document.getElementById('xrai-split-view');
+const xraiTabGrid = document.getElementById('xrai-tab-grid');
+const xraiTabSplit = document.getElementById('xrai-tab-split');
+const splitOrigImg = document.getElementById('split-orig-img');
+const splitHeatImg = document.getElementById('split-heat-img');
+const splitClipEl = document.getElementById('split-overlay-clip');
+const splitDividerEl = document.getElementById('split-divider-line');
+const splitRangeEl = document.getElementById('xrai-split-range');
+
+const btnExportJson = document.getElementById('btn-export-json');
+const btnPrintReport = document.getElementById('btn-print-report');
+const recentScansWrap = document.getElementById('recent-scans-wrap');
+const recentScansList = document.getElementById('recent-scans-list');
+
+let lastRenderedReport = null;
+
+function setXraiMode(mode) {
+  const isSplit = mode === 'split';
+  if (xraiGridView) xraiGridView.hidden = isSplit;
+  if (xraiSplitView) xraiSplitView.hidden = !isSplit;
+  if (xraiTabGrid) xraiTabGrid.classList.toggle('is-active', !isSplit);
+  if (xraiTabSplit) xraiTabSplit.classList.toggle('is-active', isSplit);
+}
+
+function updateSplitPosition(pct) {
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 55));
+  if (splitClipEl) splitClipEl.style.clipPath = `inset(0 0 0 ${clamped}%)`;
+  if (splitDividerEl) splitDividerEl.style.left = `${clamped}%`;
+}
+
+if (xraiTabGrid) xraiTabGrid.addEventListener('click', () => setXraiMode('grid'));
+if (xraiTabSplit) xraiTabSplit.addEventListener('click', () => setXraiMode('split'));
+if (splitRangeEl) splitRangeEl.addEventListener('input', (e) => updateSplitPosition(e.target.value));
+
+if (btnExportJson) {
+  btnExportJson.addEventListener('click', () => {
+    if (!lastRenderedReport) return;
+    const blob = new Blob([JSON.stringify(lastRenderedReport, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `neuro-xrai-report-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
+if (btnPrintReport) {
+  btnPrintReport.addEventListener('click', () => window.print());
+}
+
+const STAGE_PROFILE = {
+  NonDemented: { badge: 'CDR 0.0 · LOW RISK', riskClass: '', color: '#00f0c0', note: 'Ventricular geometry and temporal parenchymal density appear within expected baseline bounds.' },
+  VeryMildDemented: { badge: 'CDR 0.5 · EARLY WATCH', riskClass: 'risk-mild', color: '#ffb703', note: 'Subtle ventricular prominence or mild temporal asymmetry observed; correlates with early cognitive monitoring.' },
+  MildDemented: { badge: 'CDR 1.0 · MILD IMPAIRMENT', riskClass: 'risk-mild', color: '#ffb703', note: 'Elevated ventricular expansion with cortical sulcal contrast widening indicative of mild atrophy patterns.' },
+  ModerateDemented: { badge: 'CDR 2.0 · HIGH SEVERITY', riskClass: 'risk-high', color: '#ff4d6d', note: 'Marked ventricular enlargement and reduced temporal lobe tissue signal; warrants comprehensive specialist evaluation.' },
+};
+
+async function refreshRecentScans() {
+  if (!recentScansWrap || !recentScansList) return;
+  let items = [];
+  try {
+    const res = await fetch('/api/scans');
+    if (res.ok) {
+      const payload = await res.json();
+      if (Array.isArray(payload.scans)) items = payload.scans.slice(0, 4);
+    }
+  } catch (_) {}
+
+  if (!items.length) {
+    try {
+      items = JSON.parse(localStorage.getItem('xrai_scan_history_local') || '[]').slice(0, 4);
+    } catch (_) {}
+  }
+
+  if (!items.length) {
+    recentScansWrap.hidden = true;
+    return;
+  }
+
+  recentScansWrap.hidden = false;
+  recentScansList.innerHTML = items.map((s) => {
+    const pct = s.confidence ? `${(Number(s.confidence) * 100).toFixed(1)}%` : '—';
+    const timeStr = s.timestamp ? new Date(s.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    return `
+      <div class="recent-scan-item">
+        <span class="recent-scan-cls">${s.predicted_class || 'Scan'}</span>
+        <span class="mono">${pct}</span>
+        <span class="recent-scan-meta">${s.has_xrai ? 'XRAI' : 'CLS'} · ${timeStr}</span>
+      </div>
+    `;
+  }).join('');
+}
+
 // ── Render Results into UI ──
 
 function renderResults(data, explain) {
   if (resultsBody) resultsBody.hidden = false;
 
+  const profile = STAGE_PROFILE[data.predicted_class] || STAGE_PROFILE.NonDemented;
   if (predictedClassEl) predictedClassEl.textContent = data.predicted_class;
-  if (confidenceValueEl) confidenceValueEl.textContent = `${(data.confidence * 100).toFixed(2)}%`;
+  if (confidenceValueEl) confidenceValueEl.textContent = `${(data.confidence * 100).toFixed(1)}%`;
+
+  if (severityBadgeEl) {
+    severityBadgeEl.textContent = profile.badge;
+    severityBadgeEl.className = `severity-badge ${profile.riskClass}`.trim();
+  }
+
+  // Animate circular SVG confidence ring (radius 42 -> circumference ~ 263.89)
+  if (confidenceRingEl) {
+    const circ = 2 * Math.PI * 42;
+    const offset = circ * (1 - Math.max(0, Math.min(1, data.confidence || 0)));
+    confidenceRingEl.style.strokeDasharray = `${circ.toFixed(2)}`;
+    confidenceRingEl.style.strokeDashoffset = `${offset.toFixed(2)}`;
+    confidenceRingEl.style.stroke = profile.color;
+  }
+
+  // Calibration margin & Shannon entropy readout
+  const sortedProbs = Object.values(data.probabilities || {}).sort((a, b) => b - a);
+  const marginPct = sortedProbs.length >= 2 ? ((sortedProbs[0] - sortedProbs[1]) * 100).toFixed(1) : '0.0';
+  const entropy = sortedProbs.reduce((acc, p) => (p > 1e-6 ? acc - p * Math.log2(p) : acc), 0);
+  if (calibrationNoteEl) {
+    calibrationNoteEl.textContent = `T=${CALIBRATION_TEMPERATURE} scaled · Margin +${marginPct}% · Entropy ${entropy.toFixed(2)} bits`;
+  }
+
+  // Populate Morphological Biomarkers from analyzeMriScan()
+  const metrics = data.metrics || {};
+  const vent = Number(metrics.ventRatio ?? 0);
+  const temp = Number(metrics.tempRatio ?? 0);
+  const sulc = Number(metrics.sulcalRatio ?? 0);
+
+  if (metricVentValEl) metricVentValEl.textContent = `${(vent * 100).toFixed(1)}%`;
+  if (metricVentTagEl) {
+    const ventStatus = vent > 0.16 ? ['Marked Expansion', 'is-alert'] : vent > 0.09 ? ['Mildly Elevated', 'is-warn'] : ['Within Baseline', ''];
+    metricVentTagEl.textContent = ventStatus[0];
+    metricVentTagEl.className = `biomarker-tag ${ventStatus[1]}`.trim();
+  }
+
+  if (metricTempValEl) metricTempValEl.textContent = temp.toFixed(3);
+  if (metricTempTagEl) {
+    const tempStatus = temp < 0.03 ? ['Reduced Density', 'is-warn'] : ['Preserved Signal', ''];
+    metricTempTagEl.textContent = tempStatus[0];
+    metricTempTagEl.className = `biomarker-tag ${tempStatus[1]}`.trim();
+  }
+
+  if (metricSulcalValEl) metricSulcalValEl.textContent = sulc.toFixed(3);
+  if (metricSulcalTagEl) {
+    metricSulcalTagEl.textContent = sulc > 0.08 ? 'Prominent Sulci' : 'Cortical Nominal';
+    metricSulcalTagEl.className = `biomarker-tag ${sulc > 0.08 ? 'is-warn' : ''}`.trim();
+  }
 
   // Render probability bars
   if (probBarsEl) {
     probBarsEl.innerHTML = '';
     Object.entries(data.probabilities).forEach(([cls, prob]) => {
       const pct = (prob * 100).toFixed(1);
+      const isTop = cls === data.predicted_class;
       const item = document.createElement('div');
-      item.className = 'prob-item';
+      item.className = `prob-item${isTop ? ' is-top' : ''}`;
       item.innerHTML = `
         <div class="prob-meta">
-          <span>${cls}</span>
+          <span>${cls}${isTop ? ' ★' : ''}</span>
           <span class="mono">${pct}%</span>
         </div>
         <div class="bar-bg">
-          <div class="bar-fill" style="width: ${pct}%"></div>
+          <div class="bar-fill" style="width: ${pct}%${isTop ? `; background: ${profile.color}` : ''}"></div>
         </div>
       `;
       probBarsEl.appendChild(item);
     });
   }
 
+  if (clinicalSummaryTextEl) {
+    clinicalSummaryTextEl.textContent = `${profile.note} Calibrated stage separation over runner-up class is +${marginPct}% (research decision-support readout, not a standalone medical diagnosis).`;
+  }
+
   if (explain && data.heatmap_image && data.salient_mask_image) {
     if (xraiSection) xraiSection.hidden = false;
     if (heatmapImg) heatmapImg.src = data.heatmap_image;
     if (salientImg) salientImg.src = data.salient_mask_image;
+    if (splitOrigImg && previewImg) splitOrigImg.src = previewImg.src;
+    if (splitHeatImg) splitHeatImg.src = data.heatmap_image;
+    if (splitRangeEl) updateSplitPosition(splitRangeEl.value);
   } else {
     if (xraiSection) xraiSection.hidden = true;
   }
+
+  lastRenderedReport = {
+    generatedAt: new Date().toISOString(),
+    model: 'MobileNet-V3-Large (Calibrated T=' + CALIBRATION_TEMPERATURE + ')',
+    predictedClass: data.predicted_class,
+    severityBadge: profile.badge,
+    calibratedConfidence: data.confidence,
+    probabilities: data.probabilities,
+    morphologicalMetrics: data.metrics || {},
+    decisionMarginPercent: Number(marginPct),
+    shannonEntropyBits: Number(entropy.toFixed(3)),
+    xraiIncluded: Boolean(explain),
+  };
+
+  setTimeout(refreshRecentScans, 250);
 }
+
+refreshRecentScans();
 
 // Save scan records in MongoDB & mirror to local storage
 async function saveScanRecordLocally(data) {

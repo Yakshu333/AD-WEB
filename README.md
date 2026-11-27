@@ -217,9 +217,29 @@ npm start
 node server.js --port 5501
 ```
 
-### 2. Or Open with VS Code Live Server / Static Host
-- **VS Code Live Server**: Right click `frontend/index.html` and choose **Open with Live Server** (port 5501).
-- Or open `frontend/index.html` directly in any web browser.
+### 2. Local Development (Frontend + Backend Concurrently)
+```bash
+npm install
+npm run dev
+```
+- **Frontend Dev Server** (live reload + `/api` proxy): `http://localhost:5173/`
+- **Backend API Server**: `http://localhost:3000/`
+
+### 3. Production & Cloud Deployment
+
+1. Copy `.env.example` to `.env` and set `MONGODB_URI` to your production MongoDB / MongoDB Atlas connection string.
+2. Start the production server (`npm start` serves both the REST API and all frontend views on `PORT`, bound to `0.0.0.0`):
+```bash
+NODE_ENV=production npm start
+```
+3. **Platform Manifests Included**:
+   - **Render**: Blueprint ready via `render.yaml` (`healthCheckPath: /api/health`, set `MONGODB_URI` in Render dashboard).
+   - **Railway / Heroku**: `Procfile` (`web: npm start`) and Node `>=18` engine specification in `package.json`.
+   - **Docker**: Production container via `Dockerfile` & `.dockerignore`:
+```bash
+docker build -t alzheimers-xrai-terminal .
+docker run -p 3000:3000 -e MONGODB_URI="mongodb+srv://..." alzheimers-xrai-terminal
+```
 
 ### Features
 - **Diagnostic Console** (`index.html`): Upload any T1/T2 axial MRI scan or choose from the built-in **1-click Test Presets** to test Non-Demented, Very Mild, Mild, and Moderate Demented scans.

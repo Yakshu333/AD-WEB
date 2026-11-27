@@ -20,10 +20,13 @@ const bcrypt = require('bcryptjs');
 const db = require('./db');
 const User = require('./models/User');
 const Scan = require('./models/Scan');
-const PasswordResetOtp = require('./models/PasswordResetOtp');
 
 // Configuration
 const DEFAULT_PORT = 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+const IS_PROD = process.env.NODE_ENV === 'production';
+const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+const MAX_BODY_BYTES = parseInt(process.env.MAX_BODY_BYTES, 10) || 10 * 1024 * 1024;
 const args = process.argv.slice(2);
 const portArgIdx = args.indexOf('--port');
 let requestedPort = portArgIdx !== -1 && args[portArgIdx + 1]
@@ -64,28 +67,45 @@ const ROUTE_ALIASES = {
 // Transient in-memory scans cache for diagnostic previews when offline
 const inMemoryScans = [];
 
-// Helper: send JSON response with CORS headers
+// Helper: baseline security headers for API & static responses
+function getSecurityHeaders() {
+  return {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+  };
+}
+
+// Helper: send JSON response with CORS and security headers
 function sendJSON(res, statusCode, payload) {
   res.writeHead(statusCode, {
+    ...getSecurityHeaders(),
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': CORS_ORIGIN,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   });
   res.end(JSON.stringify(payload, null, 2));
 }
 
-// Helper: parse JSON request body
+// Helper: parse JSON request body with size protection
 function parseRequestBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
+    let aborted = false;
     req.on('data', chunk => {
+      if (aborted) return;
       body += chunk;
-      if (body.length > 50 * 1024 * 1024) { // 50MB safety limit
-        reject(new Error('Payload too large'));
+      if (body.length > MAX_BODY_BYTES) {
+        aborted = true;
+        req.destroy();
+        const err = new Error('Payload too large');
+        err.statusCode = 413;
+        reject(err);
       }
     });
     req.on('end', () => {
+      if (aborted) return;
       if (!body) return resolve({});
       try {
         resolve(JSON.parse(body));
@@ -93,7 +113,9 @@ function parseRequestBody(req) {
         resolve({ raw: body });
       }
     });
-    req.on('error', reject);
+    req.on('error', (err) => {
+      if (!aborted) reject(err);
+    });
   });
 }
 
@@ -110,9 +132,120 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+async function validateRegistrationFields(body) {
+  const name = (body.name || body.fullName || '').toString().trim();
+  const { email, mobile, password } = body;
+  const clearanceLevel = body.clearance_level || body.clearanceLevel || 'LEVEL 3 (CLINICAL)';
+
+  if (!name) {
+    return { errorStatus: 400, errorDetail: 'Clinician full name is required.' };
+  }
+
+  const cleanEmail = normalizeEmail(email);
+  if (!cleanEmail || !isValidEmail(cleanEmail)) {
+    return { errorStatus: 400, errorDetail: 'Please provide a valid email address.' };
+  }
+
+  if (!password || typeof password !== 'string' || password.length < 6) {
+    return { errorStatus: 400, errorDetail: 'Access passkey must be at least 6 characters long.' };
+  }
+
+  const cleanMobile = normalizeMobile(mobile);
+  if (cleanMobile && cleanMobile.replace(/\D/g, '').length < 7) {
+    return { errorStatus: 400, errorDetail: 'Mobile number must contain at least 7 digits.' };
+  }
+
+  const existingEmail = await User.findOne({ email: cleanEmail });
+  if (existingEmail) {
+    return {
+      errorStatus: 409,
+      errorDetail: `Registration Conflict: Email address '${cleanEmail}' is already registered.`,
+    };
+  }
+
+  if (cleanMobile) {
+    const existingMobile = await User.findOne({ mobile: cleanMobile });
+    if (existingMobile) {
+      return {
+        errorStatus: 409,
+        errorDetail: `Registration Conflict: Mobile number '${cleanMobile}' is already registered.`,
+      };
+    }
+  }
+
+  return {
+    name,
+    cleanEmail,
+    cleanMobile,
+    password,
+    clearanceLevel,
+  };
+}
+
+async function createClinicianUser({ name, cleanEmail, cleanMobile, passwordOrHash, clearanceLevel }) {
+  let createdUser = null;
+  let attempts = 0;
+
+  while (!createdUser && attempts < 5) {
+    attempts++;
+    const candidateId = 'CLIN-' + Math.floor(1000 + Math.random() * 9000);
+    try {
+      createdUser = await User.create({
+        id: candidateId,
+        name: name.trim(),
+        email: cleanEmail,
+        mobile: cleanMobile,
+        password: passwordOrHash,
+        clearanceLevel: clearanceLevel || 'LEVEL 3 (CLINICAL)',
+        registeredAt: new Date(),
+      });
+    } catch (dbErr) {
+      if (dbErr.code === 11000) {
+        if (dbErr.keyPattern?.id) {
+          continue;
+        }
+        if (dbErr.keyPattern?.email) {
+          return {
+            errorStatus: 409,
+            errorDetail: `Registration Conflict: Email address '${cleanEmail}' is already registered.`,
+          };
+        }
+        if (dbErr.keyPattern?.mobile) {
+          return {
+            errorStatus: 409,
+            errorDetail: `Registration Conflict: Mobile number '${cleanMobile}' is already registered.`,
+          };
+        }
+        return {
+          errorStatus: 409,
+          errorDetail: 'Registration Conflict: A record with these credentials already exists.',
+        };
+      }
+      throw dbErr;
+    }
+  }
+
+  if (!createdUser) {
+    return {
+      errorStatus: 500,
+      errorDetail: 'Unable to assign unique clinician ID. Please try registering again.',
+    };
+  }
+
+  return { createdUser };
+}
+
 // Helper: serve static files safely
 function serveStaticFile(req, res, pathname) {
-  const resolvedPath = ROUTE_ALIASES[pathname] || pathname;
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch (_) {
+    res.writeHead(400, { ...getSecurityHeaders(), 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('400 Bad Request');
+  }
+
+  const resolvedPath = ROUTE_ALIASES[decodedPath] || decodedPath;
   const safePath = path.normalize(resolvedPath).replace(/^(\.\.[\/\\])+/, '');
   let filePath = path.join(FRONTEND_DIR, safePath);
 
@@ -120,14 +253,15 @@ function serveStaticFile(req, res, pathname) {
     filePath = path.join(filePath, 'index.html');
   }
 
-  if (!filePath.startsWith(FRONTEND_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
+  const relativePath = path.relative(FRONTEND_DIR, filePath);
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+    res.writeHead(403, { ...getSecurityHeaders(), 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('403 Forbidden: Access denied.');
   }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(404, { ...getSecurityHeaders(), 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`
         <!DOCTYPE html>
         <html>
@@ -144,7 +278,7 @@ function serveStaticFile(req, res, pathname) {
         <body>
           <div>
             <h1>404 // RESOURCE NOT FOUND</h1>
-            <p>The requested path <code>${pathname}</code> does not exist on this server.</p>
+            <p>The requested path <code>${decodedPath.replace(/</g, '&lt;')}</code> does not exist on this server.</p>
             <a href="/">← RETURN TO DIAGNOSTIC CONSOLE</a>
           </div>
         </body>
@@ -154,12 +288,18 @@ function serveStaticFile(req, res, pathname) {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const isMediaAsset = ['.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp'].includes(ext);
 
     res.writeHead(200, {
+      ...getSecurityHeaders(),
       'Content-Type': contentType,
       'Content-Length': stats.size,
-      'Cache-Control': 'no-cache',
+      'Cache-Control': IS_PROD && isMediaAsset ? 'public, max-age=3600' : 'no-cache',
     });
+
+    if (req.method === 'HEAD') {
+      return res.end();
+    }
 
     const readStream = fs.createReadStream(filePath);
     readStream.pipe(res);
@@ -174,21 +314,23 @@ const server = http.createServer(async (req, res) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
+      ...getSecurityHeaders(),
+      'Access-Control-Allow-Origin': CORS_ORIGIN,
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     });
     return res.end();
   }
 
-  // ── API ROUTES (/api/*) ──
-  if (pathname.startsWith('/api/')) {
+  // ── API ROUTES (/api/* and /healthz) ──
+  if (pathname.startsWith('/api/') || pathname === '/healthz') {
     try {
       // 1. Health check & MongoDB Status
-      if (pathname === '/api/health' && req.method === 'GET') {
+      if ((pathname === '/api/health' || pathname === '/healthz') && req.method === 'GET') {
         return sendJSON(res, 200, {
           status: 'ok',
           service: 'Alzheimer XRAI Neuro-Terminal',
+          environment: process.env.NODE_ENV || 'development',
           database: db.isConnected() ? 'Database Connected' : 'Database Offline',
           mongodb: db.getStatus(),
           version: '3.1.0',
@@ -248,7 +390,6 @@ const server = http.createServer(async (req, res) => {
 
         const token = 'XRAI-' + crypto.randomBytes(8).toString('hex').toUpperCase() + '-' + Date.now();
 
-        // Never return password or password hash in API response
         return sendJSON(res, 200, {
           token,
           source: 'Database',
@@ -262,7 +403,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 3. Authentication: Register (MongoDB is Single Source of Truth)
+      // 3. Authentication: Direct Register (MongoDB is Single Source of Truth)
       if (pathname === '/api/auth/register' && req.method === 'POST') {
         if (!db.isConnected()) {
           return sendJSON(res, 503, {
@@ -271,85 +412,25 @@ const server = http.createServer(async (req, res) => {
         }
 
         const body = await parseRequestBody(req);
-        const name = (body.name || body.fullName || '').toString();
-        const { email, mobile, password } = body;
-        const clearance_level = body.clearance_level || body.clearanceLevel || 'LEVEL 3 (CLINICAL)';
-
-        if (!name || typeof name !== 'string' || !name.trim()) {
-          return sendJSON(res, 400, { detail: 'Clinician full name is required.' });
+        const validated = await validateRegistrationFields(body);
+        if (validated.errorDetail) {
+          return sendJSON(res, validated.errorStatus, { detail: validated.errorDetail });
         }
 
-        const cleanEmail = normalizeEmail(email);
-        if (!cleanEmail || !isValidEmail(cleanEmail)) {
-          return sendJSON(res, 400, { detail: 'Please provide a valid email address.' });
+        const created = await createClinicianUser({
+          name: validated.name,
+          cleanEmail: validated.cleanEmail,
+          cleanMobile: validated.cleanMobile,
+          passwordOrHash: validated.password,
+          clearanceLevel: validated.clearanceLevel,
+        });
+        if (created.errorDetail) {
+          return sendJSON(res, created.errorStatus, { detail: created.errorDetail });
         }
 
-        if (!password || typeof password !== 'string' || password.length < 6) {
-          return sendJSON(res, 400, { detail: 'Access passkey must be at least 6 characters long.' });
-        }
-
-        const cleanMobile = normalizeMobile(mobile);
-        if (cleanMobile && cleanMobile.replace(/\D/g, '').length < 7) {
-          return sendJSON(res, 400, { detail: 'Mobile number must contain at least 7 digits.' });
-        }
-
-        // Check uniqueness in MongoDB
-        const existingEmail = await User.findOne({ email: cleanEmail });
-        if (existingEmail) {
-          return sendJSON(res, 409, { detail: `Registration Conflict: Email address '${cleanEmail}' is already registered.` });
-        }
-
-        if (cleanMobile) {
-          const existingMobile = await User.findOne({ mobile: cleanMobile });
-          if (existingMobile) {
-            return sendJSON(res, 409, { detail: `Registration Conflict: Mobile number '${cleanMobile}' is already registered.` });
-          }
-        }
-
-        // Single source of responsibility: Pass plain-text password directly.
-        // Mongoose pre-save middleware in models/User.js handles bcrypt salting and hashing.
-        let createdUser = null;
-        let attempts = 0;
-
-        while (!createdUser && attempts < 5) {
-          attempts++;
-          const candidateId = 'CLIN-' + Math.floor(1000 + Math.random() * 9000);
-          try {
-            createdUser = await User.create({
-              id: candidateId,
-              name: name.trim(),
-              email: cleanEmail,
-              mobile: cleanMobile,
-              password: password, // Hashed once by Mongoose UserSchema.pre('save')
-              clearanceLevel: clearance_level || 'LEVEL 3 (CLINICAL)',
-              registeredAt: new Date(),
-            });
-          } catch (dbErr) {
-            // Handle duplicate-key errors properly
-            if (dbErr.code === 11000) {
-              if (dbErr.keyPattern?.id) {
-                // ID collision: retry generating new ID
-                continue;
-              }
-              if (dbErr.keyPattern?.email) {
-                return sendJSON(res, 409, { detail: `Registration Conflict: Email address '${cleanEmail}' is already registered.` });
-              }
-              if (dbErr.keyPattern?.mobile) {
-                return sendJSON(res, 409, { detail: `Registration Conflict: Mobile number '${cleanMobile}' is already registered.` });
-              }
-              return sendJSON(res, 409, { detail: 'Registration Conflict: A record with these credentials already exists.' });
-            }
-            throw dbErr;
-          }
-        }
-
-        if (!createdUser) {
-          return sendJSON(res, 500, { detail: 'Unable to assign unique clinician ID. Please try registering again.' });
-        }
-
+        const { createdUser } = created;
         const token = 'XRAI-' + crypto.randomBytes(8).toString('hex').toUpperCase() + '-' + Date.now();
 
-        // Never return password hash in API response
         return sendJSON(res, 201, {
           token,
           source: 'Database',
@@ -363,109 +444,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 4. Authentication: Request Passkey Reset OTP
-      if (pathname === '/api/auth/forgot-password' && req.method === 'POST') {
-        if (!db.isConnected()) {
-          return sendJSON(res, 503, {
-            detail: 'Database Unavailable: Database service is required for passkey reset.',
-          });
-        }
-
-        const body = await parseRequestBody(req);
-        const cleanEmail = normalizeEmail(body.email);
-
-        if (!cleanEmail || !isValidEmail(cleanEmail)) {
-          return sendJSON(res, 400, { detail: 'Please provide a valid registered email address.' });
-        }
-
-        const user = await User.findOne({ email: cleanEmail });
-        if (!user) {
-          return sendJSON(res, 404, { detail: `No clinical account registered with email '${cleanEmail}'.` });
-        }
-
-        // Generate cryptographically secure 6-digit OTP
-        const otp = String(crypto.randomInt(100000, 999999));
-        const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-        await PasswordResetOtp.deleteMany({ email: cleanEmail });
-        await PasswordResetOtp.create({
-          email: cleanEmail,
-          otp,
-          expiresAt,
-        });
-
-        console.log(`
-  ══════════════════════════════════════════════════════════════════
-  🔐 [SECURITY DISPATCH] CLINICAL PASSKEY RESET OTP
-  👤 Clinician: ${user.name} (${cleanEmail})
-  🔑 6-Digit OTP: ${otp}
-  ⏱️  Validity: 10 minutes (Expires: ${expiresAt.toISOString()})
-  ══════════════════════════════════════════════════════════════════
-        `);
-
-        return sendJSON(res, 200, {
-          success: true,
-          message: `Passkey reset OTP dispatched for ${cleanEmail}. Check terminal/console for code.`,
-          debug_otp: otp,
-        });
-      }
-
-      // 5. Authentication: Verify OTP & Reset Passkey
-      if (pathname === '/api/auth/reset-password' && req.method === 'POST') {
-        if (!db.isConnected()) {
-          return sendJSON(res, 503, {
-            detail: 'Database Unavailable: Database service is required for passkey reset.',
-          });
-        }
-
-        const body = await parseRequestBody(req);
-        const { email, otp, newPassword } = body;
-        const cleanEmail = normalizeEmail(email);
-
-        if (!cleanEmail || !otp || !newPassword) {
-          return sendJSON(res, 400, { detail: 'Please provide Email, 6-digit OTP, and new passkey.' });
-        }
-
-        if (typeof newPassword !== 'string' || newPassword.length < 6) {
-          return sendJSON(res, 400, { detail: 'New passkey must be at least 6 characters long.' });
-        }
-
-        const otpRecord = await PasswordResetOtp.findOne({ email: cleanEmail });
-        if (!otpRecord || otpRecord.expiresAt < new Date()) {
-          return sendJSON(res, 400, { detail: 'Verification code expired or invalid. Please request a new OTP.' });
-        }
-
-        if (otpRecord.otp !== String(otp).trim()) {
-          otpRecord.attempts = (otpRecord.attempts || 0) + 1;
-          if (otpRecord.attempts >= 5) {
-            await PasswordResetOtp.deleteMany({ email: cleanEmail });
-            return sendJSON(res, 400, { detail: 'Maximum OTP verification attempts exceeded. Please request a new code.' });
-          }
-          await otpRecord.save();
-          return sendJSON(res, 400, { detail: `Invalid verification code. Attempts remaining: ${5 - otpRecord.attempts}.` });
-        }
-
-        const user = await User.findOne({ email: cleanEmail });
-        if (!user) {
-          return sendJSON(res, 404, { detail: 'Clinician account not found.' });
-        }
-
-        // Updating password via user.save() ensures Mongoose pre-save hashing runs safely
-        user.password = newPassword;
-        await user.save();
-
-        // Invalidate OTP
-        await PasswordResetOtp.deleteMany({ email: cleanEmail });
-
-        console.log(`[MongoDB] Successfully reset passkey for clinician: ${cleanEmail}`);
-
-        return sendJSON(res, 200, {
-          success: true,
-          message: 'Passkey reset successfully. You may now log in with your new passkey.',
-        });
-      }
-
-      // 6. Clinical Statistics
+      // 4. Clinical Statistics
       if (pathname === '/api/stats' && req.method === 'GET') {
         let totalScans = inMemoryScans.length + 124;
         let clinicianCount = 0;
@@ -598,7 +577,10 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 404, { detail: `API endpoint '${pathname}' not found.` });
     } catch (apiErr) {
       console.error('API Error:', apiErr);
-      return sendJSON(res, 500, { detail: 'Internal API Server Error: ' + apiErr.message });
+      const statusCode = apiErr.statusCode || 500;
+      return sendJSON(res, statusCode, {
+        detail: statusCode === 413 ? 'Payload Too Large' : 'Internal API Server Error: ' + apiErr.message,
+      });
     }
   }
 
@@ -608,22 +590,22 @@ const server = http.createServer(async (req, res) => {
 
 // Start the server with MongoDB initialization
 async function startServer(port) {
-  // Connect to local MongoDB
+  // Connect to MongoDB (local or Atlas via MONGODB_URI)
   await db.connectDB();
 
-  // If MongoDB is connected, run explicit & idempotent seeding check
-  if (db.isConnected()) {
+  // Optional idempotent seeding (disable with SEED_DEFAULT_USERS=false)
+  if (db.isConnected() && process.env.SEED_DEFAULT_USERS !== 'false') {
     await User.seedDefaultUsers();
   }
 
-  server.listen(port, () => {
-    const appUrl = `http://localhost:${port}/`;
+  server.listen(port, HOST, () => {
+    const appUrl = process.env.PUBLIC_URL || `http://localhost:${port}/`;
     const status = db.getStatus();
-    let mongoStatus = `🔴 Local MongoDB: Disconnected (Auth offline)`;
+    let mongoStatus = `🔴 MongoDB: Disconnected (Auth offline)`;
     if (db.isConnected()) {
       mongoStatus = status.authRequired
-        ? `🟡 Local MongoDB: Connected (mongodb://127.0.0.1:27017/alzheimers_mri) — [Auth Required: Provide user:pass in .env or disable auth in mongod.cfg]`
-        : `🟢 Local MongoDB: Connected & Authenticated (mongodb://127.0.0.1:27017/alzheimers_mri)`;
+        ? `🟡 MongoDB: Connected (${status.uri}) — [Auth Required: Verify credentials]`
+        : `🟢 MongoDB: Connected & Authenticated (${status.uri})`;
     }
 
     console.log(`
@@ -640,14 +622,14 @@ async function startServer(port) {
   (All views — Diagnostic Console, Clinical Login, Sign Up, and
    3D Brain Visualizer — are accessible directly from this single link)
   
-  ⚡ HTTP & Static asset server active on port ${port}.
+  ⚡ HTTP & Static asset server active on ${HOST}:${port} (${process.env.NODE_ENV || 'development'}).
   ══════════════════════════════════════════════════════════════════
     `);
   });
 }
 
 server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
+  if (err.code === 'EADDRINUSE' && !IS_PROD) {
     console.warn(`[Port Conflict] Port ${requestedPort} is in use, trying port ${requestedPort + 1}...`);
     requestedPort += 1;
     setTimeout(() => startServer(requestedPort), 200);
@@ -657,7 +639,22 @@ server.on('error', (err) => {
   }
 });
 
+/** Gracefully close HTTP listener and MongoDB connection on container stop signals. */
+async function gracefulShutdown(signal) {
+  console.log(`\n[Shutdown] Received ${signal}, closing HTTP server and database connection...`);
+  const forceExit = setTimeout(() => process.exit(1), 5000).unref();
+  server.close(async () => {
+    try {
+      await db.disconnectDB();
+    } catch (_) {}
+    clearTimeout(forceExit);
+    process.exit(0);
+  });
+}
+
 if (require.main === module) {
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
   startServer(requestedPort);
 }
 

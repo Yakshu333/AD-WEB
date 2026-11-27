@@ -111,14 +111,13 @@
           </div>
         </div>
 
-        <!-- Options row: Remember Me & Forgot Passkey -->
+        <!-- Options row: Remember Me -->
         <div class="form-options">
           <label class="cyber-checkbox-label">
             <input type="checkbox" id="login-remember" checked />
             <span class="cyber-checkmark"></span>
             <span>Remember session on this workstation</span>
           </label>
-          <a href="#" class="cyber-link" id="link-forgot-pass">Forgot passkey?</a>
         </div>
 
         <!-- Submit Button -->
@@ -143,91 +142,6 @@
     </section>
   </main>
 
-  <!-- ── Password Reset OTP Modal ── -->
-  <div class="auth-modal-overlay" id="reset-modal-overlay">
-    <div class="auth-modal" style="max-width: 500px;">
-      <div class="hud-corner hud-tl"></div>
-      <div class="hud-corner hud-tr"></div>
-      <div class="hud-corner hud-bl"></div>
-      <div class="hud-corner hud-br"></div>
-
-      <div
-        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(0, 240, 192, 0.2); padding-bottom: 0.6rem;">
-        <h3 class="auth-modal-title" style="margin: 0; font-size: 1.1rem;">PASSKEY RECOVERY // OTP</h3>
-        <button type="button" id="btn-close-reset-modal"
-          style="background:transparent;border:none;color:var(--cyan-primary);font-size:1.3rem;cursor:pointer;padding:0.2rem 0.5rem;"
-          aria-label="Close modal">✕</button>
-      </div>
-
-      <p class="auth-modal-body" style="margin-bottom: 1.2rem; font-size: 0.8rem;">
-        Authenticate identity via verified email OTP to securely reissue access credentials.
-      </p>
-
-      <!-- Step 1: Request OTP -->
-      <div id="reset-step-1">
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label" for="reset-email">
-            <span>Registered Email ID</span>
-            <span class="form-label-tag">// 01 EMAIL</span>
-          </label>
-          <div class="input-wrap">
-            <span class="input-icon">✉</span>
-            <input type="email" id="reset-email" class="auth-input" placeholder="e.g. dr.vance@neuro.org" />
-          </div>
-        </div>
-        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.2rem;">
-          <button type="button" class="auth-modal-btn" id="btn-request-otp">DISPATCH RESET OTP →</button>
-        </div>
-      </div>
-
-      <!-- Step 2: Verify OTP & Set New Passkey -->
-      <div id="reset-step-2" style="display: none;">
-        <div class="form-group" style="margin-bottom: 0.9rem;">
-          <label class="form-label" for="reset-otp">
-            <span>6-Digit Verification OTP</span>
-            <span class="form-label-tag">// 02 CODE</span>
-          </label>
-          <div class="input-wrap">
-            <span class="input-icon">🔑</span>
-            <input type="text" id="reset-otp" class="auth-input" placeholder="e.g. 123456" maxlength="6" />
-          </div>
-          <div style="font-size: 0.72rem; color: var(--cyan-primary); margin-top: 0.35rem;" id="otp-hint-msg">
-            OTP dispatched to email. Check server terminal for code.
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 0.9rem;">
-          <label class="form-label" for="reset-new-password">
-            <span>New Access Passkey</span>
-            <span class="form-label-tag">// 03 PASSKEY</span>
-          </label>
-          <div class="input-wrap">
-            <span class="input-icon">🔒</span>
-            <input type="password" id="reset-new-password" class="auth-input" placeholder="Minimum 6 characters…" />
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 1.2rem;">
-          <label class="form-label" for="reset-confirm-password">
-            <span>Confirm New Passkey</span>
-            <span class="form-label-tag">// 04 VERIFY</span>
-          </label>
-          <div class="input-wrap">
-            <span class="input-icon">🛡</span>
-            <input type="password" id="reset-confirm-password" class="auth-input" placeholder="Re-enter new passkey…" />
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
-          <button type="button" class="cyber-link" id="btn-back-step-1"
-            style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;">←
-            Change Email</button>
-          <button type="button" class="auth-modal-btn" id="btn-confirm-reset">VERIFY & UPDATE PASSKEY</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Notification Toast Container -->
   <div class="auth-toast" id="auth-toast"></div>
 
@@ -244,7 +158,6 @@
       const btnSubmit = document.getElementById('btn-login-submit');
       const btnSubmitText = document.getElementById('btn-login-text');
       const togglePassBtn = document.getElementById('btn-toggle-pass');
-      const forgotPassLink = document.getElementById('link-forgot-pass');
 
       const sessionBanner = document.getElementById('active-session-banner');
       const sessionInfo = document.getElementById('active-session-info');
@@ -294,125 +207,6 @@
         togglePassBtn.textContent = isPass ? '🙈' : '👁';
       });
 
-      // ── Password Reset OTP Modal Controls ──
-      const resetModal = document.getElementById('reset-modal-overlay');
-      const btnCloseResetModal = document.getElementById('btn-close-reset-modal');
-      const resetEmailInput = document.getElementById('reset-email');
-      const btnRequestOtp = document.getElementById('btn-request-otp');
-      const resetStep1 = document.getElementById('reset-step-1');
-      const resetStep2 = document.getElementById('reset-step-2');
-      const resetOtpInput = document.getElementById('reset-otp');
-      const resetNewPassInput = document.getElementById('reset-new-password');
-      const resetConfirmPassInput = document.getElementById('reset-confirm-password');
-      const btnConfirmReset = document.getElementById('btn-confirm-reset');
-      const btnBackStep1 = document.getElementById('btn-back-step-1');
-      const otpHintMsg = document.getElementById('otp-hint-msg');
-
-      function openResetModal() {
-        const cur = identifierInput.value.trim();
-        if (cur.includes('@')) {
-          resetEmailInput.value = cur;
-        }
-        resetStep1.style.display = 'block';
-        resetStep2.style.display = 'none';
-        resetModal.classList.add('active');
-      }
-
-      function closeResetModal() {
-        resetModal.classList.remove('active');
-      }
-
-      forgotPassLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        openResetModal();
-      });
-
-      btnCloseResetModal.addEventListener('click', closeResetModal);
-      resetModal.addEventListener('click', (e) => {
-        if (e.target === resetModal) closeResetModal();
-      });
-
-      btnBackStep1.addEventListener('click', () => {
-        resetStep2.style.display = 'none';
-        resetStep1.style.display = 'block';
-      });
-
-      // Request OTP
-      btnRequestOtp.addEventListener('click', async () => {
-        const email = resetEmailInput.value.trim().toLowerCase();
-        if (!email || !email.includes('@')) {
-          NeuroAuth.showToast('Please enter a valid registered email address.', 'warning');
-          return;
-        }
-
-        btnRequestOtp.disabled = true;
-        btnRequestOtp.textContent = 'DISPATCHING OTP…';
-        NeuroAuth.updateTerminal(`DISPATCHING PASSKEY RECOVERY OTP FOR [${email.toUpperCase()}]...`);
-
-        const res = await NeuroAuth.requestResetOtpAsync(email);
-        btnRequestOtp.disabled = false;
-        btnRequestOtp.textContent = 'DISPATCH RESET OTP →';
-
-        if (!res.success) {
-          NeuroAuth.showToast(res.error, 'error');
-          NeuroAuth.updateTerminal(`OTP REQUEST FAILED: ${res.error.toUpperCase()}`);
-          return;
-        }
-
-        NeuroAuth.showToast('Verification OTP dispatched! Check terminal/inbox.', 'success');
-        NeuroAuth.updateTerminal(`OTP DISPATCHED TO [${email.toUpperCase()}] // AWAITING 6-DIGIT CODE`);
-        resetStep1.style.display = 'none';
-        resetStep2.style.display = 'block';
-        resetOtpInput.value = '';
-        resetNewPassInput.value = '';
-        resetConfirmPassInput.value = '';
-        if (res.debug_otp) {
-          otpHintMsg.textContent = `OTP code dispatched: [${res.debug_otp}] (Valid for 10 min)`;
-        }
-      });
-
-      // Confirm Reset Passkey
-      btnConfirmReset.addEventListener('click', async () => {
-        const email = resetEmailInput.value.trim().toLowerCase();
-        const otp = resetOtpInput.value.trim();
-        const newPassword = resetNewPassInput.value;
-        const confirmPassword = resetConfirmPassInput.value;
-
-        if (!otp || otp.length !== 6) {
-          NeuroAuth.showToast('Please enter the 6-digit OTP code.', 'warning');
-          return;
-        }
-        if (!newPassword || newPassword.length < 6) {
-          NeuroAuth.showToast('New passkey must be at least 6 characters long.', 'warning');
-          return;
-        }
-        if (newPassword !== confirmPassword) {
-          NeuroAuth.showToast('Passkeys do not match. Please verify.', 'error');
-          return;
-        }
-
-        btnConfirmReset.disabled = true;
-        btnConfirmReset.textContent = 'UPDATING PASSKEY…';
-        NeuroAuth.updateTerminal('VERIFYING OTP & SECURELY UPDATING CIPHER...');
-
-        const res = await NeuroAuth.resetPasswordAsync(email, otp, newPassword);
-        btnConfirmReset.disabled = false;
-        btnConfirmReset.textContent = 'VERIFY & UPDATE PASSKEY';
-
-        if (!res.success) {
-          NeuroAuth.showToast(res.error, 'error');
-          NeuroAuth.updateTerminal(`RESET FAILED: ${res.error.toUpperCase()}`);
-          return;
-        }
-
-        NeuroAuth.showToast('Passkey updated successfully! Please log in with your new passkey.', 'success');
-        NeuroAuth.updateTerminal(`PASSKEY RE-ENCRYPTED FOR [${email.toUpperCase()}] // AUTHENTICATE TO PROCEED`);
-        closeResetModal();
-        identifierInput.value = email;
-        passInput.value = '';
-        passInput.focus();
-      });
-
       // Login Form Submission
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -429,12 +223,12 @@
 
         // Lock button & show animated terminal sequence
         btnSubmit.disabled = true;
-        btnSubmitText.textContent = 'VERIFYING CREDENTIALS…';
+        btnSubmitText.textContent = 'AUTHENTICATING…';
 
-        NeuroAuth.updateTerminal('INITIATING SECURE HANDSHAKE (TLS-1.3 / AES-256)...');
+        NeuroAuth.updateTerminal('INITIATING SECURE HANDSHAKE...');
         await new Promise(r => setTimeout(r, 200));
 
-        NeuroAuth.updateTerminal(`SEARCHING RECORD FOR [${identifier.toUpperCase()}]...`);
+        NeuroAuth.updateTerminal(`VERIFYING CREDENTIALS FOR [${identifier.toUpperCase()}]...`);
 
         const authResult = await NeuroAuth.authenticateAsync(identifier, password, remember);
 
@@ -447,12 +241,8 @@
         }
 
         const matched = authResult.user;
-        // Successful authentication
         NeuroAuth.updateTerminal(`CLEARANCE GRANTED: ${matched.name.toUpperCase()} AUTHORIZED [${authResult.source}]`);
         NeuroAuth.showToast(`Welcome back, ${matched.name}! Clearance verified (${authResult.source}).`, 'success');
-
-        await new Promise(r => setTimeout(r, 500));
-        NeuroAuth.updateTerminal('CONNECTING TO DIAGNOSTIC CONSOLE // INITIALIZING PIPELINE...');
 
         setTimeout(() => {
           window.location.href = 'console.html';

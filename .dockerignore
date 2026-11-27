@@ -1,0 +1,22 @@
+.git
+.gitignore
+node_modules
+.env
+.env.*
+!.env.example
+Modified Alzheimer's Dataset
+AugmentedAlzheimerDataset
+Augmented Alzheimer MRI Dataset
+OriginalDataset
+checkpoints
+backups
+training
+tests
+splits.json
+dev.js
+*.log
+*.md
+Dockerfile
+.dockerignore
+render.yaml
+Procfile

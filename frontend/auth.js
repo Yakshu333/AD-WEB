@@ -124,54 +124,6 @@ async function registerAsync(userData) {
   }
 }
 
-// Request verified email OTP for passkey reset
-async function requestResetOtpAsync(email) {
-  try {
-    const res = await fetch('/api/auth/forgot-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      return { success: true, message: data.message, debug_otp: data.debug_otp };
-    } else {
-      return { success: false, error: data.detail || 'Failed to dispatch passkey reset OTP.' };
-    }
-  } catch (netErr) {
-    return {
-      success: false,
-      error: 'Network Error: Cannot connect to server. Ensure node server.js is running.',
-    };
-  }
-}
-
-// Verify email OTP and set new passkey
-async function resetPasswordAsync(email, otp, newPassword) {
-  try {
-    const res = await fetch('/api/auth/reset-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, otp, newPassword }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      return { success: true, message: data.message };
-    } else {
-      return { success: false, error: data.detail || 'Failed to reset passkey.' };
-    }
-  } catch (netErr) {
-    return {
-      success: false,
-      error: 'Network Error: Cannot connect to server. Ensure node server.js is running.',
-    };
-  }
-}
-
 async function checkDatabaseHealth() {
   try {
     const res = await fetch('/api/health');
@@ -603,8 +555,6 @@ window.NeuroAuth = {
   clearSession,
   authenticateAsync,
   registerAsync,
-  requestResetOtpAsync,
-  resetPasswordAsync,
   calculatePasswordStrength,
   showToast,
   updateTerminal,

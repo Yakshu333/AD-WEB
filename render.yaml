@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: alzheimers-xrai-neuro-terminal
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_NAME
+        value: alzheimers_mri
+      - key: SEED_DEFAULT_USERS
+        value: "true"
+      - key: MONGODB_URI
+        sync: false

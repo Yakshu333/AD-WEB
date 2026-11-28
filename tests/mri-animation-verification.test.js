@@ -34,6 +34,11 @@ class MockCanvasContext {
   setLineDash() {}
   setTransform() {}
   scale() {}
+  translate() {}
+  rotate() {}
+  roundRect() {}
+  createLinearGradient() { return { addColorStop: () => {} }; }
+  createRadialGradient() { return { addColorStop: () => {} }; }
   quadraticCurveTo() {}
   closePath() {}
   clip() {}
@@ -63,6 +68,12 @@ class MockElement {
     this.classList.add = (c) => this.classList.Set_add ? this.classList.Set_add(c) : Set.prototype.add.call(this.classList, c);
     this.classList.remove = (c) => Set.prototype.delete.call(this.classList, c);
     this.classList.contains = (c) => Set.prototype.has.call(this.classList, c);
+    this.classList.toggle = (c, force) => {
+      const next = force !== undefined ? Boolean(force) : !this.classList.contains(c);
+      if (next) this.classList.add(c);
+      else this.classList.remove(c);
+      return next;
+    };
     this.children = [];
     this.textContent = '';
     this.hidden = false;
@@ -141,7 +152,7 @@ function runTest(name, fn) {
 }
 
 // 1. Animator Instantiation
-runTest('MriPreprocessingAnimator instantiates with 6 defined stages', () => {
+runTest('MriPreprocessingAnimator instantiates with 8 defined stages', () => {
   const overlay = new MockElement('section', 'preprocessing-overlay');
   const canvas = new MockElement('canvas', 'mri-anim-canvas');
   const histCanvas = new MockElement('canvas', 'hud-hist-canvas');
@@ -153,17 +164,20 @@ runTest('MriPreprocessingAnimator instantiates with 6 defined stages', () => {
   });
 
   assert(animator !== null, 'Animator instance should exist');
-  assert.strictEqual(animator.stages.length, 6, 'Must define exactly 6 continuous processing stages');
-  assert.strictEqual(animator.stages[0].key, 'ingestion', 'Stage 1 must be ingestion');
-  assert.strictEqual(animator.stages[1].key, 'resampling', 'Stage 2 must be resampling');
-  assert.strictEqual(animator.stages[2].key, 'patches', 'Stage 3 must be patch tokenization');
-  assert.strictEqual(animator.stages[3].key, 'morphology', 'Stage 4 must be morphology');
-  assert.strictEqual(animator.stages[4].key, 'transformer', 'Stage 5 must be transformer');
-  assert.strictEqual(animator.stages[5].key, 'resolution', 'Stage 6 must be resolution');
+  assert.strictEqual(animator.stages.length, 8, 'Must define exactly 8 continuous V3 pipeline stages');
+  assert(animator.totalDuration >= 4000 && animator.totalDuration <= 6000, 'Duration must be within 4-6s target window');
+  assert.strictEqual(animator.stages[0].key, 'upload', 'Stage 1 must be upload');
+  assert.strictEqual(animator.stages[1].key, 'preprocessing', 'Stage 2 must be preprocessing');
+  assert.strictEqual(animator.stages[2].key, 'crops', 'Stage 3 must be crops');
+  assert.strictEqual(animator.stages[3].key, 'convnext', 'Stage 4 must be convnext');
+  assert.strictEqual(animator.stages[4].key, 'projection', 'Stage 5 must be projection');
+  assert.strictEqual(animator.stages[5].key, 'transformer', 'Stage 6 must be transformer');
+  assert.strictEqual(animator.stages[6].key, 'classification', 'Stage 7 must be classification');
+  assert.strictEqual(animator.stages[7].key, 'complete', 'Stage 8 must be complete');
 });
 
-// 2. Patch Extraction & Artifact Preparation
-runTest('prepareImageArtifacts extracts exactly 49 patches (7x7) and structural tissue edge points', () => {
+// 2. Patch Extraction & 9-View Artifact Preparation
+runTest('prepareImageArtifacts extracts 9 geometric views (Crop 0-7 + View 8) and 49 spatial cells', () => {
   const canvas = new MockElement('canvas', 'mri-anim-canvas');
   canvas.width = 800;
   canvas.height = 600;
@@ -176,32 +190,18 @@ runTest('prepareImageArtifacts extracts exactly 49 patches (7x7) and structural 
 
   // Mock source image
   const mockImg = {
-    naturalWidth: 256,
-    naturalHeight: 256,
-    width: 256,
-    height: 256
+    naturalWidth: 176,
+    naturalHeight: 208,
+    width: 176,
+    height: 208
   };
   animator.sourceImage = mockImg;
   animator.prepareImageArtifacts();
 
-  assert.strictEqual(animator.patchCanvases.length, 49, 'Must generate exactly 49 patches for 7x7 ShuffleNetV2 grid');
-  assert.strictEqual(animator.patchCanvases[0].row, 0);
-  assert.strictEqual(animator.patchCanvases[0].col, 0);
-  assert.strictEqual(animator.patchCanvases[48].row, 6);
-  assert.strictEqual(animator.patchCanvases[48].col, 6);
-
-  // Check ventricle and temporal salience tagging
-  const centerPatch = animator.patchCanvases.find(p => p.row === 3 && p.col === 3);
-  assert(centerPatch && centerPatch.isVentricle, 'Central patch (3,3) must be marked as ventricular sector');
-
-  const temporalPatch = animator.patchCanvases.find(p => p.row === 4 && p.col === 1);
-  assert(temporalPatch && temporalPatch.isTemporal, 'Lateral patch (4,1) must be marked as temporal sector');
-
-  // Check PDF-aligned 9 geometric views (IDs 0-7 tight crops + ID 8 whole-slice view) & Multi-Otsu stats
-  assert.strictEqual(animator.geometricViews.length, 9, 'Must extract 8 geometric crops (IDs 0-7) + 1 full view (ID 8)');
-  assert.strictEqual(animator.geometricViews[8].isFull, true, 'View ID 8 must represent the whole resized slice');
-  assert(animator.geometryStats.otsuT1 < animator.geometryStats.otsuT2, 'Multi-Otsu thresholds must preserve T1 < T2');
-  assert(animator.geometryStats.maskAreaPx > 0, 'Foreground mask area must be positive for synthetic brain slice');
+  assert.strictEqual(animator.patchCanvases.length, 49, 'Must generate 49 spatial grid cells (7x7)');
+  assert.strictEqual(animator.geometricViews.length, 9, 'Must extract 8 geometric crops (Crop 0-7) + 1 full view (View 8)');
+  assert.strictEqual(animator.geometricViews[0].label, 'Crop 0');
+  assert.strictEqual(animator.geometricViews[8].isFull, true, 'View 8 must represent the whole resized slice');
 });
 
 // 3. 3D Perspective Projection Mathematics
@@ -235,7 +235,7 @@ runTest('project3D correctly transforms (x, y, z) with perspective depth scaling
 });
 
 // 4. Stage Progression Timing & State Transitions
-runTest('All 6 stages progress monotonically from 0% to 100% and trigger onComplete', (done) => {
+runTest('All 8 stages progress monotonically from 0% to 100% and trigger onComplete', (done) => {
   const overlay = new MockElement('section', 'preprocessing-overlay');
   const canvas = new MockElement('canvas', 'mri-anim-canvas');
   canvas.width = 800;
@@ -289,12 +289,12 @@ runTest('Interactive controls toggle pause, speed multiplier, and audio states a
   animator.togglePause();
   assert.strictEqual(animator.isPaused, false);
 
-  // Speed cycle: 1x -> 2x -> 4x -> 1x
+  // Speed cycle: 1x -> 1.5x -> 2x -> 1x
   assert.strictEqual(animator.speedMultiplier, 1.0);
   animator.cycleSpeed();
-  assert.strictEqual(animator.speedMultiplier, 2.0);
+  assert.strictEqual(animator.speedMultiplier, 1.5);
   animator.cycleSpeed();
-  assert.strictEqual(animator.speedMultiplier, 4.0);
+  assert.strictEqual(animator.speedMultiplier, 2.0);
   animator.cycleSpeed();
   assert.strictEqual(animator.speedMultiplier, 1.0);
 
@@ -330,7 +330,7 @@ runTest('setInferenceData correctly pre-caches XRAI attribution maps and updates
 });
 
 // 7. Re-start Timing Reset & Multi-Stage Frame Rendering Check
-runTest('Re-starting resets lastTimestamp and renders all 6 stages cleanly without skipping', () => {
+runTest('Re-starting resets lastTimestamp and renders all 8 stages cleanly without skipping', () => {
   const overlay = new MockElement('section', 'preprocessing-overlay');
   const canvas = new MockElement('canvas', 'mri-anim-canvas');
   canvas.width = 800;
@@ -347,7 +347,7 @@ runTest('Re-starting resets lastTimestamp and renders all 6 stages cleanly witho
 
   assert.strictEqual(animator.lastTimestamp, null, 'start() must reset lastTimestamp so second run never jumps elapsed time');
 
-  [500, 2500, 5000, 7500, 10000, 12000].forEach((ms) => {
+  [300, 900, 1700, 2600, 3400, 4200, 4900, 5400].forEach((ms) => {
     animator.elapsedTime = ms;
     animator.lastTimestamp = 1000;
     animator.render(1016);

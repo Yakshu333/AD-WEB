@@ -1,304 +1,193 @@
 /**
  * ═══════════════════════════════════════════════════════════════════
- * ALZHEIMER'S XRAI NEURO-TERMINAL — ABOUT PROJECT CONTENT & CONTROLLER
- * Holds all structured copy, UI showcase assets, technology definitions,
- * and rendering logic outside of about.html.
+ * ALZHEIMER'S XRAI NEURO-TERMINAL — ABOUT PROJECT CONTENT & RENDERER
+ * Documents the ConvNeXt-Tiny + Regional Transformer V3 architecture
+ * and verified codebase technologies across 4 clean sections.
  * ═══════════════════════════════════════════════════════════════════
  */
 
 (function () {
   const ABOUT_CONTENT = {
     hero: {
-      subtitle: 'N E U R O - D I A G N O S T I C \u00A0 T E R M I N A L \u00A0 // \u00A0 v 3 . 1',
-      titleHtml: 'ABOUT THE<br>PROJECT',
+      subtitle: 'N E U R O - D I A G N O S T I C \u00A0 T E R M I N A L \u00A0 // \u00A0 V 3',
+      titleHtml: 'XRAI – ALZHEIMER’S MRI<br>SEVERITY CLASSIFICATION',
       tagline:
-        "Leakage-audited Alzheimer's MRI severity classification with regional context, calibrated confidence, and explainable XRAI overlays.",
+        'Regional context research prototype pairing shared ConvNeXt-Tiny features (8 geometric crops + full MRI) with Regional Transformer V3.',
     },
 
     footer:
-      "Alzheimer's XRAI Neuro-Terminal v3.1 · Confidence values are temperature-scaled (T = 1.2445). Research & education use only.",
+      'XRAI – Alzheimer’s MRI Severity Classification · ConvNeXt-Tiny + Regional Transformer V3 · Research & Educational Prototype Only.',
 
     section1: {
       id: 'what-is-this-project',
       title: '01 · What Is This Project?',
-      badge: 'Overview & Purpose',
+      badge: 'ConvNeXt-Tiny + Regional Transformer V3',
       leadHtml:
-        "<strong>Alzheimer's XRAI Neuro-Terminal</strong> is a deep learning and medical-imaging web application built to classify 2D axial brain MRI slices (<code>176×208</code> grayscale JPEGs) into four dementia-severity classes: <strong>NonDemented</strong> (3,200 scans), <strong>VeryMildDemented</strong> (2,240 scans), <strong>MildDemented</strong> (896 scans), and <strong>ModerateDemented</strong> (64 scans).",
+        '<strong>XRAI – Alzheimer’s MRI Severity Classification</strong> is an AI-powered research application designed to classify individual brain MRI images into four dataset categories using deep learning.',
       bodyHtml:
-        'Standard CNNs compress a <code>224×224</code> MRI down to a coarse <code>7×7</code> feature grid and average across all positions, making it hard to localize small anatomical cues—while naive dataset splitting allows visually similar slices from the <strong>6,400</strong> source originals (and <strong>33,984</strong> augmented copies) to leak across training and test sets. Referring to the companion study <em>"Regional Context for Alzheimer\'s MRI Severity Classification with ConvNeXt-Tiny"</em> and extending Aksoy &amp; Daou (2025), this project eliminates train-before-augment leakage, explores multi-view regional context (whole image + 8 geometric crops fused by self-attention) alongside <code>ShuffleNetV2 + Transformer</code> and <code>MobileNetV3-Large</code>, applies validation temperature scaling (<code>T = 1.2445</code>), and provides an interactive diagnostic console with XRAI visual explanations.',
+        'The project uses a regional feature extraction approach that processes both the complete MRI image and eight geometric crops. <code>ConvNeXt-Tiny</code> extracts deep features from these views, while <code>Regional Transformer V3</code> learns relationships between the resulting regional representations. The objective is to investigate whether combining global and regional MRI information can improve image-level classification.',
+      disclaimer:
+        'This application is a research and educational prototype. It is not a clinically validated diagnostic system and must not be used as a substitute for professional medical evaluation.',
       workstation: {
         imgSrc: 'neuro-workstation-render.jpg',
-        imgAlt: 'Neuro-Diagnostic Workstation MRI and XRAI Console Interface',
-        title: 'Neuro-Diagnostic Workstation UI',
-        subtitle: 'Real-time MRI preprocessing, calibrated staging & XRAI overlays',
-        chip: '4-Class Staging',
+        imgAlt: 'XRAI Neuro-Diagnostic Workstation Interface',
+        title: 'XRAI Research & Diagnostic Workspace',
+        subtitle: 'Interactive MRI preprocessing pipeline, 9-view regional extraction & XRAI visualization',
+        chip: '4 Dataset Classes',
       },
       mriSamples: [
         {
           imgSrc: 'samples/sample_nondemented.jpg',
-          imgAlt: 'NonDemented axial brain MRI slice',
+          imgAlt: 'NonDemented MRI dataset slice',
           label: 'NonDemented',
-          count: '3,200 scans',
+          count: 'Class 0',
         },
         {
           imgSrc: 'samples/sample_verymild.jpg',
-          imgAlt: 'VeryMildDemented axial brain MRI slice',
-          label: 'VeryMild',
-          count: '2,240 scans',
+          imgAlt: 'VeryMildDemented MRI dataset slice',
+          label: 'VeryMildDemented',
+          count: 'Class 1',
         },
         {
           imgSrc: 'samples/sample_mild.jpg',
-          imgAlt: 'MildDemented axial brain MRI slice',
+          imgAlt: 'MildDemented MRI dataset slice',
           label: 'MildDemented',
-          count: '896 scans',
+          count: 'Class 2',
         },
         {
           imgSrc: 'samples/sample_moderate.jpg',
-          imgAlt: 'ModerateDemented axial brain MRI slice',
-          label: 'Moderate',
-          count: '64 scans',
-        },
-      ],
-      auditStats: [
-        {
-          value: '6,400',
-          labelHtml: 'Unique Original MRI Scans<br>(4 Severity Folders)',
-        },
-        {
-          value: '200 Groups',
-          labelHtml: 'Similarity Components<br>(32 Slices Each @ 0.98)',
-        },
-        {
-          value: '0 / 928',
-          labelHtml: 'Grouped Test Overlap<br>(Down From 960 / 960)',
-        },
-        {
-          value: 'T = 1.2445',
-          labelHtml: 'Post-Hoc Temperature<br>(960 Validation Scans)',
-        },
-      ],
-      highlights: [
-        {
-          icon: '🛡️',
-          title: 'Leakage-Audited Splitting',
-          bodyHtml:
-            'Splits the 6,400 original scans before augmentation—using both image-level stratification and similarity-graph group isolation (142 train / 29 val / 29 test groups) so visually related slices stay separated.',
-        },
-        {
-          icon: '🔬',
-          title: 'Regional & Hybrid Attention',
-          bodyHtml:
-            'Evaluates both whole-image backbones (<code>MobileNetV3-Large</code>, <code>ConvNeXt-Tiny</code>) and attention-fused architectures (9-view regional <code>ConvNeXt-Tiny</code> with 8 geometric crops and <code>ShuffleNetV2 + Transformer</code>).',
-        },
-        {
-          icon: '🧠',
-          title: 'Calibrated XRAI Console',
-          bodyHtml:
-            'Pairs temperature-scaled confidence scores with an interactive web terminal featuring clinical login, 1-click MRI presets, 6-stage preprocessing visualization, and XRAI saliency overlays.',
+          imgAlt: 'ModerateDemented MRI dataset slice',
+          label: 'ModerateDemented',
+          count: 'Class 3',
         },
       ],
     },
 
     section2: {
       id: 'how-it-works',
-      title: '02 · How It Works',
-      badge: 'Application & Model Pipeline',
+      title: '02 · How Does It Work?',
+      badge: '8-Step Architecture Workflow',
       leadHtml:
-        'The system combines an interactive clinical web workflow in the browser and Node.js server with a leakage-free PyTorch modeling pipeline for training, regional feature fusion, and confidence calibration.',
-      visualBanners: [
+        'Each uploaded MRI is resized to <code>224 × 224</code>, expanded into <strong>9 views</strong> (8 geometric crops + 1 full-image view), encoded by one shared <code>ConvNeXt-Tiny</code> backbone, projected to <code>256-d</code> tokens with learned region embeddings, mixed by a single-layer 4-head <strong>Regional Transformer V3</strong>, and classified from updated whole-image token <code>T8′</code>.',
+      caption:
+        'Connected ConvNeXt-Tiny + Regional Transformer V3 Dataflow (1 Shared Encoder · 1 Transformer Layer · 4 Heads · Readout T8′)',
+      steps: [
         {
-          type: 'grid',
-          imgSrc: 'samples/sample_mild.jpg',
-          imgAlt: 'Axial MRI slice divided into spatial patch grid',
-          title: '7×7 Spatial Tokens & Geometric Crops',
-          body: 'Each normalized 224×224 MRI slice is tokenized into a 7×7 grid (or paired with 8 Otsu-derived inner/outer brain crops) so local structures retain fine-grained focus.',
-        },
-        {
-          type: 'brain',
-          imgSrc: 'brain.png',
-          imgAlt: 'Glowing neural network brain visualization',
-          title: 'Self-Attention Fusion & XRAI Attribution',
-          body: 'Transformer self-attention combines regional context with the whole-brain view, while calibrated softmax (T = 1.2445) and XRAI overlays highlight key brain regions.',
-        },
-      ],
-      consoleSublabel: 'Interactive Web Console Workflow',
-      consoleSteps: [
-        {
-          num: 'STEP 01',
-          icon: '🔑',
-          title: 'Clinical Authentication',
-          bodyHtml:
-            'Users register or sign in via email/mobile and passkey. The backend server verifies credentials with <code>bcryptjs</code> against MongoDB and issues a session token.',
-        },
-        {
-          num: 'STEP 02',
+          num: 'STEP 1',
           icon: '🖼️',
-          title: 'MRI Upload or Preset',
-          bodyHtml:
-            'On the Diagnostic Console, authenticated users drag-and-drop an axial T1/T2 MRI image (JPG / PNG) or load one of the 4 built-in sample MRI slices.',
+          title: 'MRI Input',
+          bodyHtml: 'The user uploads an individual axial brain MRI image (or selects a sample slice).',
         },
         {
-          num: 'STEP 03',
+          num: 'STEP 2',
           icon: '⚙️',
-          title: '6-Stage Preprocessing',
-          bodyHtml:
-            'The MRI is resized to <code>224×224</code> while the workstation animates Ingestion, Z-Score Normalization, 7×7 Patch Tokenization (49 tokens), Morphology, Transformer Attention, and Resolution.',
+          title: 'Preprocessing',
+          bodyHtml: 'Decoded to grayscale, normalized to <code>0–1</code>, resized to <code>224 × 224</code>, replicated to 3 channels, and ImageNet normalized.',
         },
         {
-          num: 'STEP 04',
-          icon: '📊',
-          title: 'Calibrated XRAI Readout',
-          bodyHtml:
-            'Morphological analysis and temperature-scaled probabilities (<code>T = 1.2445</code>) predict the dementia stage. Selecting <strong>Classify + XRAI</strong> generates a Jet heatmap and top ~2% salient-region mask.',
-        },
-        {
-          num: 'STEP 05',
-          icon: '💾',
-          title: 'Scan History Storage',
-          bodyHtml:
-            'Predictions, probability distributions, and XRAI flags are posted to <code>/api/scans</code> (and <code>/api/predict</code> / <code>/api/explain</code>) and stored in MongoDB for <code>/api/stats</code>, with in-memory fallback offline.',
-        },
-      ],
-      trainingSublabel: 'Leakage-Free & Regional Context Training Pipeline',
-      trainingSteps: [
-        {
-          num: 'STAGE A',
+          num: 'STEP 3',
           icon: '🧩',
-          title: 'Similarity-Safe Partitioning',
-          bodyHtml:
-            'The data-splitting pipeline partitions the 6,400 originals before augmentation; the similarity-graph audit groups <code>44×52</code> thumbnails (cosine similarity ≥ <code>0.98</code>) into 200 components so related slices never cross train/val/test boundaries.',
+          title: 'Regional Crop Extraction',
+          bodyHtml: 'Eight geometric crops (<code>Crop 0–7</code>) are extracted alongside the retained full MRI (<code>View 8</code>). <strong>Total views: 9.</strong>',
         },
         {
-          num: 'STAGE B',
-          icon: '📐',
-          title: 'Geometric Region Extraction',
-          bodyHtml:
-            'Multi-level Otsu thresholding, largest-component masking, symmetry midline search, and 1-pixel disk erosion divide the foreground into 8 regions (left/right × upper/lower × inner/outer) plus the whole MRI (9 views), with train-only augmentation (flip swaps side ID).',
-        },
-        {
-          num: 'STAGE C',
+          num: 'STEP 4',
           icon: '🧬',
-          title: 'Backbone + Self-Attention',
-          bodyHtml:
-            'A shared encoder (<code>ConvNeXt-Tiny</code> yielding <code>7×7×768</code> → <code>256</code>-d vectors, or <code>ShuffleNetV2</code> 49 spatial tokens → <code>512</code>-d) feeds a pre-norm Transformer encoder (4-head attention over 9 views in ConvNeXt-Tiny; 8-head over 50 tokens in ShuffleNetV2+Transformer).',
+          title: 'ConvNeXt-Tiny Features',
+          bodyHtml: 'One shared pretrained <code>ConvNeXt-Tiny</code> processes all 9 views (<code>56×56×96 → 7×7×768</code>) and outputs nine <code>768-d</code> vectors via GAP.',
         },
         {
-          num: 'STAGE D',
-          icon: '⚖️',
-          title: 'Weighted Loss & Calibration',
-          bodyHtml:
-            'Models train with class-weighted cross-entropy (addressing the 64-scan <code>ModerateDemented</code> class), AdamW + cosine decay, macro-F1 checkpoint selection, and post-hoc validation temperature scaling.',
+          num: 'STEP 5',
+          icon: '📐',
+          title: 'Feature Projection',
+          bodyHtml: 'Each vector projects from <code>768 → 256</code> dimensions; learned region embeddings are added to identify each token’s source view.',
+        },
+        {
+          num: 'STEP 6',
+          icon: '🔀',
+          title: 'Regional Transformer V3',
+          bodyHtml: '<strong>One</strong> Transformer layer with <strong>4 attention heads</strong> (<code>64-d</code>/head, FFN <code>256→1024→256</code>, dropout <code>0.1</code>) mixes the 9 tokens.',
+        },
+        {
+          num: 'STEP 7',
+          icon: '🎯',
+          title: 'Classification Head',
+          bodyHtml: 'Updated whole-image token <code>T8′</code> passes through dropout (<code>0.1</code>) and a linear classifier (<code>256 → 4</code>); Softmax computes probabilities.',
+        },
+        {
+          num: 'STEP 8',
+          icon: '📊',
+          title: 'Prediction Result',
+          bodyHtml: 'Displays the predicted class, four-class probabilities, confidence information, and supported XRAI visualization.',
         },
       ],
     },
 
     section3: {
       id: 'technology-stack',
-      title: '03 · Technology Stack Used',
-      badge: 'Verified Codebase & Reference Stack',
+      title: '03 · Technology Stack',
+      badge: 'Verified Project Stack',
       categories: [
         {
           icon: '🖥️',
-          name: 'Frontend',
+          name: 'Frontend (Web Workspace)',
           items: [
             {
               name: 'HTML5',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3h16l-1.5 15.5L12 21l-6.5-2.5L4 3z" /><path d="M8 8h8l-.4 4H9.5l.3 3 2.2.7 2.2-.7.2-1.8" /></svg>',
-              descHtml: 'Structures the front page, diagnostic console, login/signup portals, 3D brain visualizer, and this About page.',
+              descHtml: 'Structures the console, authentication portals, interactive visualizer, and About Project pages.',
             },
             {
-              name: 'CSS3',
+              name: 'CSS3 Design System',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3h16l-1.5 15.5L12 21l-6.5-2.5L4 3z" /><path d="M8 8h8l-6 4h5.5l-.4 3.2L12 16l-3.1-.8" /></svg>',
-              descHtml: 'Implements the cyber neuro-terminal design system, glassmorphic cards, HUD brackets, CRT scanlines, and responsive grids.',
+              descHtml: 'Implements the responsive neuro-terminal HUD panels, glassmorphism, animations, and layout grids.',
             },
             {
-              name: 'JavaScript & Canvas 2D',
+              name: 'Vanilla JavaScript & Canvas 2D',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M10 9v6a2 2 0 0 1-2 2H7" /><path d="M14 15.5c.5.7 1.3 1 2.2 1 1.3 0 2.3-.7 2.3-1.8 0-1-.7-1.5-2-2l-.8-.3c-1-.4-1.5-.9-1.5-1.7 0-1 .9-1.7 2-1.7.9 0 1.6.3 2 .9" /></svg>',
-              descHtml: 'Powers client-side MRI analysis, the 6-stage workstation animation, authentication workflows, and interactive brain physics.',
+              descHtml: 'Drives the 8-stage V3 architecture animation, MRI upload/XRAI rendering, and client API calls.',
             },
           ],
         },
         {
           icon: '⚡',
-          name: 'Backend',
+          name: 'Backend & Database',
           items: [
             {
-              name: 'Node.js (Built-in HTTP)',
+              name: 'Node.js HTTP Server',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 20 6.5 20 17.5 12 22 4 17.5 4 6.5 12 2" /><path d="M9 15V9l6 6V9" /></svg>',
-              descHtml: 'Runs the application server with built-in Node modules to serve static views and REST endpoints (<code>/api/auth/*</code>, <code>/api/scans</code>, <code>/api/stats</code>, <code>/api/health</code>).',
+              descHtml: 'Serves the static frontend and REST endpoints (<code>/api/auth/*</code>, <code>/api/scans</code>, <code>/api/stats</code>, <code>/api/health</code>).',
             },
             {
-              name: 'bcryptjs & Node Crypto',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><circle cx="12" cy="15.5" r="1" /></svg>',
-              descHtml: 'Secures clinician passkeys with bcrypt hashing, migrates legacy credentials, and generates session tokens.',
-            },
-            {
-              name: 'dotenv',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3" /><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></svg>',
-              descHtml: 'Loads environment configuration for custom server ports and database connection strings.',
-            },
-          ],
-        },
-        {
-          icon: '🗄️',
-          name: 'Database',
-          items: [
-            {
-              name: 'MongoDB',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c3.5 3.5 5 6.8 5 10.2 0 3.7-2.2 6.8-5 8.8-2.8-2-5-5.1-5-8.8C7 8.8 8.5 5.5 12 2z" /><path d="M12 10v11" /></svg>',
-              descHtml: 'Local document database (<code>alzheimers_mri</code>) storing clinician accounts and diagnostic scan records.',
-            },
-            {
-              name: 'Mongoose ODM',
+              name: 'MongoDB & Mongoose',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" /><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></svg>',
-              descHtml: 'Manages <code>User</code> and <code>Scan</code> schemas, pre-save hooks, and stats aggregations via the database controller.',
+              descHtml: 'Persists user accounts and diagnostic scan records via <code>User</code> and <code>Scan</code> schemas.',
             },
             {
-              name: 'In-Memory Cache Fallback',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v10H4z" /><path d="M8 12h8M8 15h5" /></svg>',
-              descHtml: 'Retains diagnostic scan records in memory inside the backend server when MongoDB is unavailable.',
+              name: 'bcryptjs & dotenv',
+              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><circle cx="12" cy="15.5" r="1" /></svg>',
+              descHtml: 'Provides bcrypt password hashing and environment-based deployment configuration.',
             },
           ],
         },
         {
           icon: '🧠',
-          name: 'AI / ML & Explainability',
+          name: 'Deep Learning (Research & Training)',
           items: [
             {
               name: 'PyTorch, Torchvision & timm',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 6.4 15.4" /><path d="M15 5.5 17.5 3" /><circle cx="15" cy="9" r="1.5" /></svg>',
-              descHtml: 'Supports <code>ConvNeXt-Tiny</code> (global &amp; 9-view regional attention), <code>ShuffleNetV2 + Transformer</code>, <code>MobileNetV3-Large</code>, ViT, and Swin.',
+              descHtml: 'Powers model training, evaluation, and checkpoints in <code>training/</code> alongside <code>ConvNeXt-Tiny</code>.',
+            },
+            {
+              name: 'ConvNeXt-Tiny & Regional Transformer V3',
+              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="7" r="2" /><circle cx="6" cy="17" r="2" /><circle cx="18" cy="12" r="2" /><path d="M8 8l8 3.5M8 16l8-3.5" /></svg>',
+              descHtml: 'Shared <code>768-d</code> encoder + 1-layer, 4-head regional self-attention Transformer reading out token <code>T8′</code>.',
             },
             {
               name: 'NumPy, SciPy & Pillow',
               svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>',
-              descHtml: 'Drives stratified &amp; similarity-graph splits, Otsu thresholding + morphological region masks, channel stats, and AdamW/cosine training.',
-            },
-            {
-              name: 'XRAI & Temperature Scaling',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12c2.5-5 5.5-7 9-7s6.5 2 9 7c-2.5 5-5.5 7-9 7s-6.5-2-9-7z" /><circle cx="12" cy="12" r="3" /></svg>',
-              descHtml: 'Produces saliency heatmaps and top ~2% salient-region contours alongside validation temperature calibration (<code>T = 1.2445</code>).',
-            },
-          ],
-        },
-        {
-          icon: '🚀',
-          name: 'Deployment & Runtime',
-          items: [
-            {
-              name: 'Node.js CLI / npm Scripts',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M7 9l3 3-3 3M12 15h5" /></svg>',
-              descHtml: 'Launches the full application via <code>npm start</code> or <code>npm run dev</code> with automatic port fallback.',
-            },
-            {
-              name: 'Static Host / Live Server',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>',
-              descHtml: 'Runs standalone in any browser or VS Code Live Server directly from the web frontend without requiring Python at runtime.',
-            },
-            {
-              name: 'Automated Node Test Suites',
-              svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L20 6" /><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg>',
-              descHtml: 'Verifies MongoDB authentication workflows and the 6-stage MRI preprocessing animator end to end.',
+              descHtml: 'Handles MRI image decoding, numerical array processing, morphological operations, and temperature scaling.',
             },
           ],
         },
@@ -307,34 +196,40 @@
 
     section4: {
       id: 'uses-of-this-project',
-      title: '04 · Uses of This Project',
-      badge: 'Practical Applications',
+      title: '04 · Uses of the Project',
+      badge: 'Research & Education Applications',
       leadHtml:
-        'Designed for research and education, the platform supports image-level dementia severity exploration, explainable regional/XRAI inspection, and leakage-audited medical-AI experimentation.',
+        'Built strictly for image-level experimentation, classroom demonstration, and research error analysis—not clinical diagnosis.',
       uses: [
         {
-          icon: '🩺',
-          title: 'Image-Level Dementia Severity Staging',
-          body: 'Evaluates 2D axial brain MRI slices across four severity levels—Non-Demented, Very Mild, Mild, and Moderate—using custom uploads or built-in sample scans with temperature-scaled probabilities.',
-          benefit: 'Benefit: Calibrated 4-class severity breakdown without 1.000 overconfidence',
+          icon: '🗂️',
+          title: 'MRI Image Classification',
+          body: 'Classifies individual brain MRI slices into four dataset categories: NonDemented, VeryMildDemented, MildDemented, and ModerateDemented.',
+          benefit: '4-Class Image Categorization',
+        },
+        {
+          icon: '🧩',
+          title: 'Regional Feature Analysis',
+          body: 'Combines representations from the complete MRI image (View 8) and eight geometric crops (Crop 0–7) using learned region embeddings.',
+          benefit: '9-View Global + Local Context',
         },
         {
           icon: '🔬',
-          title: 'Regional & XRAI Visual Explainability',
-          body: 'Pairs post-hoc XRAI attribution heatmaps and top ~2% salient-region contours in the console with geometric crop analysis (inner core median 79.4% vs. outer ring 39.8% mask occupancy) to highlight influential brain areas.',
-          benefit: 'Benefit: Reveals where predictions originate instead of opaque scores',
+          title: 'AI-Assisted Research',
+          body: 'Supports controlled experimentation investigating global and regional MRI representations within the ConvNeXt-Tiny + Regional Transformer V3 architecture.',
+          benefit: 'Controlled Architecture Research',
         },
         {
-          icon: '📚',
-          title: 'Leakage-Audited Medical AI Benchmarking',
-          body: 'Demonstrates how image-level vs. similarity-graph grouped splitting (reducing test-group overlap from 960/960 to 0/928) and macro-F1 / quadratic-weighted-kappa tracking prevent inflated Kaggle metrics.',
-          benefit: 'Benefit: Teaches honest, reproducible evaluation on imbalanced MRI sets',
+          icon: '🎓',
+          title: 'Educational Demonstration',
+          body: 'Helps students understand deep learning concepts including MRI preprocessing, shared feature extraction, self-attention mechanisms, and Softmax classification.',
+          benefit: 'Interactive Visual Learning',
         },
         {
-          icon: '🏥',
-          title: 'Clinical Workstation & Audit Simulation',
-          body: 'Provides an end-to-end authenticated neuro-diagnostic portal with clinician registration, real-time 6-stage MRI preprocessing animation, and MongoDB scan history logs.',
-          benefit: 'Benefit: Ready-to-demonstrate full-stack medical imaging workflow',
+          icon: '🔍',
+          title: 'Model Interpretation',
+          body: 'Provides the supported XRAI visualization features and class probability breakdowns to assist qualitative inspection and error analysis.',
+          benefit: 'Transparent Error Inspection',
         },
       ],
     },
@@ -387,27 +282,6 @@
       )
       .join('');
 
-    const statsHtml = s1.auditStats
-      .map(
-        (st) => `
-        <div class="audit-stat">
-          <div class="audit-stat-val">${escapeHtml(st.value)}</div>
-          <div class="audit-stat-label">${st.labelHtml}</div>
-        </div>`
-      )
-      .join('');
-
-    const highlightsHtml = s1.highlights
-      .map(
-        (h) => `
-        <div class="intro-card">
-          <div class="intro-card-icon">${h.icon}</div>
-          <h3>${escapeHtml(h.title)}</h3>
-          <p class="about-body">${h.bodyHtml}</p>
-        </div>`
-      )
-      .join('');
-
     return `
       <section class="panel about-section" id="${s1.id}">
         ${hudCorners()}
@@ -417,6 +291,9 @@
         </div>
         <p class="about-lead">${s1.leadHtml}</p>
         <p class="about-body">${s1.bodyHtml}</p>
+        <div class="research-disclaimer" role="note">
+          <strong>Disclaimer:</strong> ${escapeHtml(s1.disclaimer)}
+        </div>
         <div class="visual-showcase">
           <div class="workstation-preview">
             <img src="${s1.workstation.imgSrc}" alt="${escapeHtml(s1.workstation.imgAlt)}" />
@@ -429,18 +306,71 @@
               <span class="live-chip"><span class="pulse-dot"></span> ${escapeHtml(s1.workstation.chip)}</span>
             </div>
           </div>
-          <div class="mri-samples-grid" aria-label="Sample MRI dementia severity stages">
+          <div class="mri-samples-grid" aria-label="Four dataset classification categories">
             ${samplesHtml}
           </div>
         </div>
-        <div class="audit-strip">${statsHtml}</div>
-        <div class="intro-grid">${highlightsHtml}</div>
       </section>
     `;
   }
 
-  function renderWorkflowSteps(steps) {
-    return steps
+  function renderArchitectureSvgDiagram() {
+    return `
+      <div class="arch-diagram-card" role="img" aria-label="ConvNeXt-Tiny plus Regional Transformer V3 connected architecture diagram">
+        <svg viewBox="0 0 980 150" style="width:100%; min-width:680px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#00f0c0" />
+            </marker>
+          </defs>
+          <!-- Nodes -->
+          <rect x="10" y="34" width="125" height="72" rx="10" fill="rgba(0,240,192,0.08)" stroke="#00f0c0" stroke-width="1.4"/>
+          <text x="72" y="64" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" font-family="Orbitron, sans-serif">MRI Input</text>
+          <text x="72" y="84" fill="#9ee7db" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">224×224×3</text>
+
+          <line x1="135" y1="70" x2="165" y2="70" stroke="#00f0c0" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="168" y="28" width="142" height="84" rx="10" fill="rgba(0,240,192,0.08)" stroke="#00f0c0" stroke-width="1.4"/>
+          <text x="239" y="56" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" font-family="Orbitron, sans-serif">9 Views</text>
+          <text x="239" y="75" fill="#9ee7db" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">8 Geometric Crops</text>
+          <text x="239" y="92" fill="#00f0c0" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+ Full View 8</text>
+
+          <line x1="310" y1="70" x2="340" y2="70" stroke="#00f0c0" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="343" y="24" width="160" height="92" rx="10" fill="rgba(0,240,192,0.12)" stroke="#00f0c0" stroke-width="1.6"/>
+          <text x="423" y="52" fill="#00f0c0" font-size="11" font-weight="700" text-anchor="middle" font-family="Orbitron, sans-serif">Shared ConvNeXt-Tiny</text>
+          <text x="423" y="72" fill="#fff" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">Stem 56×56×96 → 7×7×768</text>
+          <text x="423" y="92" fill="#9ee7db" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">GAP → 9 × 768-d</text>
+
+          <line x1="503" y1="70" x2="533" y2="70" stroke="#00f0c0" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="536" y="28" width="136" height="84" rx="10" fill="rgba(0,240,192,0.08)" stroke="#00f0c0" stroke-width="1.4"/>
+          <text x="604" y="56" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="Orbitron, sans-serif">Projection</text>
+          <text x="604" y="75" fill="#9ee7db" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">Linear 768 → 256</text>
+          <text x="604" y="92" fill="#ffb703" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+ Region Emb (0–8)</text>
+
+          <line x1="672" y1="70" x2="702" y2="70" stroke="#00f0c0" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="705" y="20" width="152" height="100" rx="10" fill="rgba(0,240,192,0.14)" stroke="#00f0c0" stroke-width="1.8"/>
+          <text x="781" y="47" fill="#00f0c0" font-size="11" font-weight="700" text-anchor="middle" font-family="Orbitron, sans-serif">Transformer V3</text>
+          <text x="781" y="66" fill="#fff" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">1 Layer · 4 Heads (64d)</text>
+          <text x="781" y="84" fill="#9ee7db" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">FFN 256→1024→256</text>
+          <text x="781" y="102" fill="#ffb703" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">Select Updated T8′</text>
+
+          <line x1="857" y1="70" x2="885" y2="70" stroke="#00f0c0" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="888" y="32" width="84" height="76" rx="10" fill="rgba(0,240,192,0.2)" stroke="#ffffff" stroke-width="1.6"/>
+          <text x="930" y="60" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="Orbitron, sans-serif">Softmax</text>
+          <text x="930" y="79" fill="#00f0c0" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">256 → 4</text>
+          <text x="930" y="95" fill="#9ee7db" font-size="9" text-anchor="middle" font-family="IBM Plex Mono, monospace">4 Classes</text>
+        </svg>
+        <p class="arch-diagram-caption">${escapeHtml(ABOUT_CONTENT.section2.caption)}</p>
+      </div>
+    `;
+  }
+
+  function renderSection2(s2) {
+    const stepsHtml = s2.steps
       .map(
         (step) => `
         <article class="workflow-step">
@@ -453,29 +383,6 @@
         </article>`
       )
       .join('');
-  }
-
-  function renderSection2(s2) {
-    const bannersHtml = s2.visualBanners
-      .map((b) => {
-        const isBrain = b.type === 'brain';
-        return `
-          <div class="vp-card">
-            <div class="vp-thumb-box${isBrain ? ' is-brain' : ''}">
-              <img src="${b.imgSrc}" alt="${escapeHtml(b.imgAlt)}" />
-              ${
-                isBrain
-                  ? ''
-                  : '<div class="vp-grid-overlay" aria-hidden="true"></div><div class="mri-mini-scan" aria-hidden="true"></div>'
-              }
-            </div>
-            <div class="vp-text">
-              <h4>${escapeHtml(b.title)}</h4>
-              <p>${escapeHtml(b.body)}</p>
-            </div>
-          </div>`;
-      })
-      .join('');
 
     return `
       <section class="panel about-section" id="${s2.id}">
@@ -485,11 +392,8 @@
           <span class="section-badge">${escapeHtml(s2.badge)}</span>
         </div>
         <p class="about-lead">${s2.leadHtml}</p>
-        <div class="visual-pipeline-banner">${bannersHtml}</div>
-        <div class="workflow-sublabel"><span>⚡</span> ${escapeHtml(s2.consoleSublabel)}</div>
-        <div class="workflow-grid">${renderWorkflowSteps(s2.consoleSteps)}</div>
-        <div class="workflow-sublabel"><span>🔬</span> ${escapeHtml(s2.trainingSublabel)}</div>
-        <div class="workflow-grid is-4col">${renderWorkflowSteps(s2.trainingSteps)}</div>
+        ${renderArchitectureSvgDiagram()}
+        <div class="workflow-grid is-4col">${stepsHtml}</div>
       </section>
     `;
   }
@@ -552,7 +456,7 @@
           <span class="section-badge">${escapeHtml(s4.badge)}</span>
         </div>
         <p class="about-lead">${s4.leadHtml}</p>
-        <div class="uses-grid">${usesHtml}</div>
+        <div class="uses-grid is-5card">${usesHtml}</div>
       </section>
     `;
   }
@@ -560,7 +464,6 @@
   function renderAboutSections() {
     const mainEl = document.getElementById('about-layout');
     if (!mainEl) return;
-
     mainEl.innerHTML = [
       renderSection1(ABOUT_CONTENT.section1),
       renderSection2(ABOUT_CONTENT.section2),
@@ -620,15 +523,11 @@
         const dbConnected = data.database?.includes('Connected') || data.mongodb?.connected;
         if (statusDot) statusDot.className = 'status-dot online';
         if (statusText) {
-          statusText.textContent = `Diagnostic Engine Active // ${
-            dbConnected ? 'Database: Connected' : 'Database: Offline'
-          }`;
+          statusText.textContent = `Diagnostic Engine Active // ${dbConnected ? 'Database: Connected' : 'Database: Offline'}`;
         }
         return;
       }
-    } catch (err) {
-      // Static mode fallback
-    }
+    } catch (_) {}
     if (statusDot) statusDot.className = 'status-dot online';
     if (statusText) statusText.textContent = 'Edge Diagnostic Engine // Local Standalone Mode';
   }

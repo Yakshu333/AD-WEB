@@ -9,7 +9,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.2" />
+  <link rel="stylesheet" href="style.css?v=3.3" />
 </head>
 
 <body>
@@ -269,26 +269,26 @@
       <div class="anim-top-left">
         <span class="anim-brand-mark">◉</span>
         <div class="anim-brand-text">
-          <span class="brand-title">NEURO-DIAGNOSTIC WORKSTATION</span>
-          <span class="brand-sub">// REGIONAL V3 PREPROCESSING &amp; 9-VIEW ATTENTION PIPELINE</span>
+          <span class="brand-title">CONVNEXT-TINY + REGIONAL TRANSFORMER V3</span>
+          <span class="brand-sub">// ILLUSTRATIVE ARCHITECTURE TRACE · 9-VIEW PIPELINE</span>
         </div>
       </div>
 
       <div class="anim-stage-pills" id="anim-stage-pills">
-        <div class="anim-stage-pill is-active" data-stage="1"><span class="pill-num">01</span> INGESTION</div>
-        <div class="anim-stage-pill" data-stage="2"><span class="pill-num">02</span> NORM &amp; OTSU</div>
-        <div class="anim-stage-pill" data-stage="3"><span class="pill-num">03</span> 9-VIEW CROPS</div>
-        <div class="anim-stage-pill" data-stage="4"><span class="pill-num">04</span> CONVNEXT (7×7)</div>
-        <div class="anim-stage-pill" data-stage="5"><span class="pill-num">05</span> 4-HEAD ATTN</div>
-        <div class="anim-stage-pill" data-stage="6"><span class="pill-num">06</span> RESOLUTION</div>
+        <div class="anim-stage-pill is-active" data-stage="1"><span class="pill-num">01</span> UPLOAD</div>
+        <div class="anim-stage-pill" data-stage="2"><span class="pill-num">02</span> PREPROCESS</div>
+        <div class="anim-stage-pill" data-stage="3"><span class="pill-num">03</span> 9 VIEWS</div>
+        <div class="anim-stage-pill" data-stage="4"><span class="pill-num">04</span> CONVNEXT</div>
+        <div class="anim-stage-pill" data-stage="5"><span class="pill-num">05</span> TOKENS</div>
+        <div class="anim-stage-pill" data-stage="6"><span class="pill-num">06</span> TRANSFORMER</div>
+        <div class="anim-stage-pill" data-stage="7"><span class="pill-num">07</span> CLASSIFY</div>
+        <div class="anim-stage-pill" data-stage="8"><span class="pill-num">08</span> COMPLETE</div>
       </div>
 
       <div class="anim-top-right">
         <span id="hud-timecode" class="hud-timecode">TIME: 00:00:00.00</span>
         <div class="window-controls">
-          <span class="win-btn" title="Minimize">_</span>
-          <span class="win-btn" title="Expand">□</span>
-          <span class="win-btn win-close" id="anim-btn-close" title="Skip Animation">✕</span>
+          <button type="button" class="win-btn win-close" id="anim-btn-close" title="Skip Animation">✕</button>
         </div>
       </div>
     </div>
@@ -297,170 +297,108 @@
     <div class="anim-body">
       <!-- Left HUD Column -->
       <aside class="anim-sidebar anim-sidebar-left">
-        <!-- Card 1: Grayscale & Tensor Preparation -->
+        <!-- Card 1: Input & Preprocessing -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">GRAYSCALE &amp; TENSOR PREP</span>
-            <span class="hud-tag">224×224</span>
+            <span class="hud-card-title">INPUT &amp; PREPROCESSING</span>
+            <span class="hud-tag">224×224×3</span>
           </div>
           <div class="hud-card-body">
-            <div class="telemetry-line"><span class="dim">INPUT:</span> <span id="hud-input-shape">176×208 → 224×224 BILINEAR</span></div>
-            <div class="telemetry-line"><span class="dim">INTENSITY:</span> GRAYSCALE [0, 1] × 3 CH</div>
-            <div class="telemetry-line"><span class="dim">NORM μ:</span> (0.485, 0.456, 0.406)</div>
-            <div class="telemetry-line"><span class="dim">NORM σ:</span> (0.229, 0.224, 0.225)</div>
-            <div class="telemetry-line highlight"><span class="dim">SEG:</span> MULTI-OTSU 3-BAND + DISK-2</div>
+            <div class="telemetry-line"><span class="dim">INPUT:</span> <span id="hud-input-shape">— × — → 224×224</span></div>
+            <div class="telemetry-line"><span class="dim">SCALE:</span> GRAYSCALE [0, 1] → 3-CH RGB</div>
+            <div class="telemetry-line"><span class="dim">IMAGENET μ:</span> (0.485, 0.456, 0.406)</div>
+            <div class="telemetry-line"><span class="dim">IMAGENET σ:</span> (0.229, 0.224, 0.225)</div>
+            <div class="telemetry-line highlight"><span class="dim">VIEWS:</span> CROP 0–7 + FULL VIEW 8 (GEOMETRIC)</div>
           </div>
         </div>
 
-        <!-- Card 2: Geometric Region Extractor -->
+        <!-- Card 2: Shared ConvNeXt-Tiny Encoder Hierarchy -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">GEOMETRIC EXTRACTOR</span>
-            <span class="hud-tag">IDs 0–8</span>
+            <span class="hud-card-title">SHARED CONVNEXT-TINY</span>
+            <span class="hud-tag">1 ENCODER</span>
           </div>
-          <div class="hud-card-body">
-            <div class="coords-grid">
-              <div class="coord-box">
-                <span class="c-label">CENTROID X̄</span>
-                <span class="c-val" id="hud-coord-x">112.0 px</span>
-              </div>
-              <div class="coord-box">
-                <span class="c-label">CENTROID Ȳ</span>
-                <span class="c-val" id="hud-coord-y">112.0 px</span>
-              </div>
-              <div class="coord-box">
-                <span class="c-label">MIDLINE (m)</span>
-                <span class="c-val" id="hud-coord-z">col 112</span>
-              </div>
-              <div class="coord-box">
-                <span class="c-label">MASK |M|</span>
-                <span class="c-val highlight" id="hud-coord-val">— px</span>
-              </div>
-            </div>
-
-            <div class="vector-metrics">
-              <div class="v-row"><span>INNER OCC:</span> <span class="mono" id="hud-inner-occ">—%</span></div>
-              <div class="v-row"><span>OUTER OCC:</span> <span class="mono" id="hud-outer-occ">—%</span></div>
-              <div class="v-row"><span>VIEWS:</span> <span class="mono">8 CROPS + ID 8</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 3: V3 Model Pipeline -->
-        <div class="hud-card">
-          <div class="hud-card-header">
-            <span class="hud-card-title">V3 FEATURE PIPELINE</span>
-            <span class="hud-tag">256-d</span>
-          </div>
-          <div class="hud-card-body">
-            <div class="telemetry-line"><span class="dim">BACKBONE:</span> CONVNEXT-TINY (768-d)</div>
-            <div class="telemetry-line"><span class="dim">GRID AVG:</span> 7×7 SPATIAL → PROJ 256</div>
-            <div class="telemetry-line"><span class="dim">ATTENTION:</span> 1 LAYER · 4 HEADS (9×9)</div>
-            <div class="telemetry-line"><span class="dim">READOUT:</span> TOKEN T'₈ → 4 CLASSES</div>
+          <div class="hud-card-body conv-stage-list" id="hud-convnext-stages">
+            <div class="conv-stage-row" data-conv="stem"><span>Stem</span><span class="mono">56×56×96</span></div>
+            <div class="conv-stage-row" data-conv="s1"><span>Stage 1</span><span class="mono">56×56×96</span></div>
+            <div class="conv-stage-row" data-conv="s2"><span>Stage 2</span><span class="mono">28×28×192</span></div>
+            <div class="conv-stage-row" data-conv="s3"><span>Stage 3</span><span class="mono">14×14×384</span></div>
+            <div class="conv-stage-row" data-conv="s4"><span>Stage 4</span><span class="mono">7×7×768</span></div>
+            <div class="conv-stage-row is-gap" data-conv="gap"><span>Global Avg Pool</span><span class="mono">768-d</span></div>
           </div>
         </div>
       </aside>
 
       <!-- Center Main Viewport (Canvas) -->
       <div class="anim-viewport-container">
-        <!-- Top Scan Header -->
         <div class="viewport-header">
           <div class="vh-title-wrap">
-            <span class="vh-step" id="hud-step-num">STEP 1/6</span>
-            <span class="vh-title" id="hud-stage-title">JPEG Ingestion &amp; Resized Array Prep</span>
+            <span class="vh-step" id="hud-step-num">STAGE 1/8</span>
+            <span class="vh-title" id="hud-stage-title">MRI Image Upload</span>
           </div>
-          <span class="vh-sub" id="hud-stage-sub">Decoding grayscale slice -> Scaling [0, 1] -> Target [224 × 224]</span>
+          <span class="vh-sub" id="hud-stage-sub">MRI image received successfully.</span>
         </div>
 
-        <!-- 3D Master Canvas -->
         <div class="canvas-wrapper">
           <canvas id="mri-anim-canvas"></canvas>
         </div>
 
-        <!-- Bottom Viewport Telemetry Scale -->
         <div class="viewport-telemetry-bar">
           <div class="vtb-text">
-            <span id="hud-vtb-op">Multi-Otsu 3-Band Partitioning...</span>
-            <span id="hud-vtb-geom">Disk-1 Inner/Outer Split Active...</span>
-            <span class="mono" id="hud-vtb-tensor">TENSOR: [1, 9, 3, 224, 224]</span>
+            <span id="hud-vtb-op">MRI image received successfully.</span>
+            <span class="mono" id="hud-vtb-tensor">ILLUSTRATIVE V3 ARCHITECTURE TRACE</span>
           </div>
           <div class="scale-ruler">
             <span class="ruler-line"></span>
-            <span class="ruler-label">224 px</span>
+            <span class="ruler-label" id="hud-scale-label">224×224</span>
           </div>
         </div>
       </div>
 
       <!-- Right HUD Column -->
       <aside class="anim-sidebar anim-sidebar-right">
-        <!-- Card 1: Live Intensity Histogram & Multi-Otsu Thresholds -->
+        <!-- Card 1: Projection & Region Embeddings -->
         <div class="hud-card">
           <div class="hud-card-header">
-            <span class="hud-card-title">HISTOGRAM &amp; MULTI-OTSU</span>
-            <span class="hud-gauge-mini" id="hud-otsu-badge">3-BAND</span>
+            <span class="hud-card-title">PROJECTION &amp; EMBEDDINGS</span>
+            <span class="hud-tag">9×256-d</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="telemetry-line"><span class="dim">FEATURES:</span> 9 × 768-d SHARED WEIGHTS</div>
+            <div class="telemetry-line"><span class="dim">PROJECTION:</span> LINEAR (768 → 256)</div>
+            <div class="telemetry-line"><span class="dim">REGION EMB:</span> LEARNED IDs 0–8 ADDED</div>
+            <div class="telemetry-line highlight"><span class="dim">TOKENS:</span> T0–T7 (CROPS) + T8 (FULL)</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Regional Transformer V3 & Classifier -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">REGIONAL TRANSFORMER V3</span>
+            <span class="hud-tag">1 LAYER</span>
+          </div>
+          <div class="hud-card-body">
+            <div class="telemetry-line"><span class="dim">ATTENTION:</span> 4 HEADS (64-d/HEAD) · Q/K/V</div>
+            <div class="telemetry-line"><span class="dim">FFN:</span> 256 → 1024 → 256 · DROP 0.1</div>
+            <div class="telemetry-line"><span class="dim">NORM:</span> RESIDUAL + LAYER NORM</div>
+            <div class="telemetry-line highlight"><span class="dim">HEAD:</span> T8′ → DROP 0.1 → 256→4 SOFTMAX</div>
+          </div>
+        </div>
+
+        <!-- Card 3: Live Uploaded MRI Intensity Spectrum -->
+        <div class="hud-card">
+          <div class="hud-card-header">
+            <span class="hud-card-title">INPUT MRI INTENSITY</span>
+            <span class="hud-gauge-mini">0–1</span>
           </div>
           <div class="hud-card-body">
             <div class="hist-canvas-wrap">
               <canvas id="hud-hist-canvas"></canvas>
             </div>
             <div class="hist-metrics">
-              <span id="hud-hist-t1">T1: —</span>
+              <span>0.0 MIN</span>
               <span id="hud-hist-med">MED: —</span>
-              <span id="hud-hist-t2">T2: —</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Morphological & Signal Metrics -->
-        <div class="hud-card">
-          <div class="hud-card-header">
-            <span class="hud-card-title">MORPHOLOGY METRICS</span>
-            <span class="hud-tag">SCALED</span>
-          </div>
-          <div class="hud-card-body">
-            <div class="sector-item">
-              <div class="s-meta"><span>VENTRICULAR RATIO</span><span class="s-val" id="hud-vent-val">—</span>
-              </div>
-              <div class="s-bar">
-                <div class="s-fill" id="hud-vent-bar" style="width: 0%;"></div>
-              </div>
-            </div>
-            <div class="sector-item">
-              <div class="s-meta"><span>TEMPORAL DENSITY</span><span class="s-val" id="hud-temp-val">—</span>
-              </div>
-              <div class="s-bar">
-                <div class="s-fill" id="hud-temp-bar" style="width: 0%;"></div>
-              </div>
-            </div>
-            <div class="sector-item">
-              <div class="s-meta"><span>CORTICAL SULCAL</span><span class="s-val" id="hud-sulc-val">—</span>
-              </div>
-              <div class="s-bar">
-                <div class="s-fill" id="hud-sulc-bar" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 3: 9-View Token Signal -->
-        <div class="hud-card">
-          <div class="hud-card-header">
-            <span class="hud-card-title">REGIONAL VIEW TOKENS</span>
-            <span class="hud-gauge-mini">9×256</span>
-          </div>
-          <div class="hud-card-body">
-            <div class="waveform-box">
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-            </div>
-            <div class="telemetry-line highlight" style="margin-top: 0.5rem;">
-              <span id="hud-token-status">IDs 0–7 CROPS + ID 8 FULL → T'₈</span>
+              <span>1.0 MAX</span>
             </div>
           </div>
         </div>
@@ -604,8 +542,8 @@
     syncAuthUI();
     window.syncAuthUI = syncAuthUI;
   </script>
-  <script src="mri-preprocessor-anim.js?v=3.2"></script>
-  <script src="script.js?v=3.2"></script>
+  <script src="mri-preprocessor-anim.js?v=3.3"></script>
+  <script src="script.js?v=3.3"></script>
 </body>
 
 </html>

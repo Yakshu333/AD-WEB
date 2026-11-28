@@ -2085,6 +2085,54 @@ body {
   letter-spacing: 0.05em;
 }
 
+/* ConvNeXt-Tiny Stage Table Rows in HUD */
+.conv-stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.conv-stage-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.32rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: rgba(0, 240, 192, 0.03);
+  border: 1px solid rgba(0, 240, 192, 0.12);
+  transition: all 0.2s ease;
+}
+
+.conv-stage-row.is-active {
+  color: #ffffff;
+  background: rgba(0, 240, 192, 0.16);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 192, 0.28);
+}
+
+.conv-stage-row.is-gap {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .anim-topbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+  }
+  .anim-stage-pills {
+    order: 3;
+    width: 100%;
+  }
+  .hud-timecode {
+    display: none;
+  }
+}
+
 /* Controls */
 .anim-controls {
   display: flex;

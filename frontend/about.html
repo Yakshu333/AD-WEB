@@ -6,7 +6,7 @@
   <title>About Project — Alzheimer's XRAI Neuro-Terminal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3.4" />
   <style>
     /* ── About Project Page Layout & Components ── */
     .pill-nav {
@@ -479,6 +479,54 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 16px rgba(0, 240, 192, 0.16);
     }
 
+    /* ── Disclaimer & Architecture Flow Diagram ── */
+    .research-disclaimer {
+      margin-top: 1.15rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: 10px;
+      border-left: 3px solid var(--warning);
+      background: rgba(255, 183, 3, 0.08);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .arch-diagram-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 240, 192, 0.25);
+      border-radius: 14px;
+      padding: 1.1rem;
+      margin: 1.1rem 0 1.35rem 0;
+      overflow-x: auto;
+    }
+
+    .arch-diagram-caption {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 0.55rem;
+    }
+
+    .workflow-grid.is-4col {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .uses-grid.is-5card {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (max-width: 980px) {
+      .uses-grid.is-5card {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .uses-grid.is-5card {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .workflow-step:not(:last-child)::after {
       content: '→';
       position: absolute;
@@ -687,7 +735,7 @@
       .workflow-grid.is-4col {
         grid-template-columns: repeat(2, 1fr);
       }
-      .workflow-step:not(:last-child)::after {
+    .workflow-step:not(:last-child)::after {
         display: none;
       }
       .tech-grid {
@@ -775,8 +823,8 @@
   <div class="auth-toast" id="auth-toast"></div>
 
   <!-- Scripts -->
-  <script src="auth.js"></script>
-  <script src="auth-brain.js"></script>
-  <script src="about.js"></script>
+  <script src="auth.js?v=3.4"></script>
+  <script src="auth-brain.js?v=3.4"></script>
+  <script src="about.js?v=3.4"></script>
 </body>
 </html>

@@ -199,15 +199,24 @@ async function runInference(explain = false) {
       : 'Launching Preprocessing Workstation + Executing Neural Classification…';
   }
 
-  // Ensure image element is loaded
+  // Ensure image element is loaded cleanly
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.src = previewImg.src;
 
-  await new Promise((resolve) => {
-    if (img.complete) resolve();
-    else img.onload = () => resolve();
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      if (img.complete && img.naturalWidth > 0) resolve();
+      else {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to decode uploaded MRI image.'));
+      }
+    });
+  } catch (decodeErr) {
+    if (loadingState) loadingState.hidden = true;
+    if (window.NeuroAuth?.showToast) NeuroAuth.showToast(decodeErr.message, 'error');
+    return;
+  }
 
   try {
     // 1. Concurrently perform morphological analysis and calibrated staging

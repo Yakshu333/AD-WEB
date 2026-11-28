@@ -120,19 +120,19 @@
       margin-bottom: 2.5rem;
     }
 
-  /* ── Pill Buttons ── */
-  .pill-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.2rem;
-    max-width: 100%;
-    background: rgba(0, 240, 192, 0.06);
-    border: 1px solid rgba(0, 240, 192, 0.2);
-    border-radius: 50px;
-    padding: 0.3rem;
-    backdrop-filter: blur(16px);
-  }
+    /* ── Pill Buttons ── */
+    .pill-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.2rem;
+      max-width: 100%;
+      background: rgba(0, 240, 192, 0.06);
+      border: 1px solid rgba(0, 240, 192, 0.2);
+      border-radius: 50px;
+      padding: 0.3rem;
+      backdrop-filter: blur(16px);
+    }
 
     .pill-btn {
       font-family: 'IBM Plex Mono', monospace;
@@ -252,26 +252,26 @@
 
   <div class="scanlines" aria-hidden="true"></div>
 
-<!-- ── Topbar Navigation ── -->
-<header class="demo-topbar">
-  <div class="topbar-left">
-    <a href="console.html" class="back-link">
-      <span class="icon">🔍</span> Diagnostic Console
-    </a>
-    <a href="about.html" class="back-link">
-      <span class="icon">📘</span> About Project
-    </a>
-  </div>
-  <div class="demo-status">
-    <span class="pulse-dot"></span> Interactive Brain Mode
-  </div>
-</header>
+  <!-- ── Topbar Navigation ── -->
+  <header class="demo-topbar">
+    <div class="topbar-left">
+      <a href="console.html" class="back-link">
+        <span class="icon">🔍</span> Diagnostic Console
+      </a>
+      <a href="about.html" class="back-link">
+        <span class="icon">📘</span> About Project
+      </a>
+    </div>
+    <div class="demo-status">
+      <span class="pulse-dot"></span> Interactive Brain Mode
+    </div>
+  </header>
 
 <!-- ── Hero Content ── -->
 <div class="hero">
   <div class="subtitle">N E U R O - D I A G N O S T I C &nbsp; T E R M I N A L &nbsp; // &nbsp; v 3 . 1</div>
   <h1 class="main-title">ALZHEIMER'S<br>DETECTION</h1>
-  <p class="tagline">Scan-grade dementia staging powered by MobileNet-V3, with explainable XRAI attribution overlays.</p>
+  <p class="tagline">Scan-grade dementia staging powered by ConvNeXt-Tiny + Regional Transformer V3, with explainable XRAI attribution overlays.</p>
   <div class="pill-nav" id="pill-nav">
     <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
     <a href="signup.html" class="pill-btn"><span class="icon">👤</span>SIGN UP</a>
@@ -279,30 +279,30 @@
     <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
   </div>
 
-  <script src="auth.js"></script>
-  <script>
-    // Check if user is logged in and reflect status
-    (function () {
-      const session = NeuroAuth.getCurrentSession();
-      if (session && session.user) {
-        const demoStatus = document.querySelector('.demo-status');
-        if (demoStatus) {
-          demoStatus.innerHTML = `<span class="pulse-dot"></span> Authorized: <button type="button" class="user-profile-trigger" style="background:none; border:none; color:#00f0c0; font-family:inherit; font-size:inherit; cursor:pointer; text-decoration:underline; font-weight:600; padding:0;" title="Click to view clinician details">${session.user.name || session.user.fullName}</button> (${session.user.clearanceLevel || 'LEVEL 3'})`;
-        }
-        const pillNav = document.getElementById('pill-nav');
-        if (pillNav) {
-          pillNav.innerHTML = `
+    <script src="auth.js"></script>
+    <script>
+      // Check if user is logged in and reflect status
+      (function () {
+        const session = NeuroAuth.getCurrentSession();
+        if (session && session.user) {
+          const demoStatus = document.querySelector('.demo-status');
+          if (demoStatus) {
+            demoStatus.innerHTML = `<span class="pulse-dot"></span> Authorized: <button type="button" class="user-profile-trigger" style="background:none; border:none; color:#00f0c0; font-family:inherit; font-size:inherit; cursor:pointer; text-decoration:underline; font-weight:600; padding:0;" title="Click to view clinician details">${session.user.name || session.user.fullName}</button> (${session.user.clearanceLevel || 'LEVEL 3'})`;
+          }
+          const pillNav = document.getElementById('pill-nav');
+          if (pillNav) {
+            pillNav.innerHTML = `
         <a href="about.html" class="pill-btn"><span class="icon">📘</span>ABOUT PROJECT</a>
         <a href="console.html" class="pill-btn active"><span class="icon">🔍</span>DIAGNOSTIC CONSOLE</a>
         <button type="button" class="pill-btn user-profile-trigger" style="border-color: rgba(0, 240, 192, 0.4); color: #00f0c0; font-weight: 600; cursor: pointer;"><span class="icon">👤</span>${session.user.name || session.user.fullName} (Details)</button>
         <button type="button" class="pill-btn" onclick="NeuroAuth.clearSession(); window.location.reload();" style="cursor: pointer;"><span class="icon">🚪</span>LOG OUT</button>
       `;
+          }
         }
-      }
-    })();
-  </script>
+      })();
+    </script>
 
-  <script src="auth-brain.js"></script>
+    <script src="auth-brain.js"></script>
 
 </body>
 

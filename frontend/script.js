@@ -751,7 +751,7 @@ function renderResults(data, explain) {
 
   lastRenderedReport = {
     generatedAt: new Date().toISOString(),
-    model: 'MobileNet-V3-Large (Calibrated T=' + CALIBRATION_TEMPERATURE + ')',
+    model: 'ConvNeXt-Tiny + Regional Transformer V3 (Calibrated T=' + CALIBRATION_TEMPERATURE + ')',
     predictedClass: data.predicted_class,
     severityBadge: profile.badge,
     calibratedConfidence: data.confidence,
